@@ -1,47 +1,9 @@
-# Havhome — clean URLs on Cloudflare Pages
-# Upload this file to the ROOT of the Pages output (next to index.html in the
-# GitHub repo), then redeploy. Direct visits / refreshes on clean routes like
-# /guide/pet-hair/ serve index.html with a 200 rewrite (URL stays clean, no #),
-# and the History-API router in index.html renders the right page.
-# Rules are explicit per route so /assets/* files are never rewritten.
+# Havhome — Cloudflare Pages redirects
+# Every route is now a real prerendered file (guide/<slug>/index.html etc.),
+# so no SPA rewrites are needed. Only dynamic search results and aliases.
 
-# Detail pages (guide / product / category / search)
-/guide/*                /index.html   200
-/product/*              /index.html   200
-/category/*             /index.html   200
-/search/*               /index.html   200
-
-# Pet Home category (clean URL)
-/pet-home               /index.html   200
-/pet-home/              /index.html   200
-
-# Top-level pages (with and without trailing slash)
-/products               /index.html   200
-/products/              /index.html   200
-/categories             /index.html   200
-/categories/            /index.html   200
-/guides                 /index.html   200
-/guides/                /index.html   200
-/pinterest              /index.html   200
-/pinterest/             /index.html   200
-/how                    /index.html   200
-/how/                   /index.html   200
-/about                  /index.html   200
-/about/                 /index.html   200
-/contact                /index.html   200
-/contact/               /index.html   200
-/saved                  /index.html   200
-/saved/                 /index.html   200
-/newsletter             /index.html   200
-/newsletter/            /index.html   200
-/disclosure             /index.html   200
-/disclosure/            /index.html   200
-/privacy                /index.html   200
-/privacy/               /index.html   200
-/terms                  /index.html   200
-/terms/                 /index.html   200
-/cookies                /index.html   200
-/cookies/               /index.html   200
+# Dynamic search results render client-side from the static search page
+/search/*               /search/index.html   200
 
 # Long-form aliases 301 to their canonical primary URL (no duplicate pages)
 /privacy-policy         /privacy/      301
@@ -57,7 +19,7 @@
 /about-us               /about/        301
 /about-us/              /about/        301
 /contact-us             /contact/      301
-/contact-us/            /contact/      301
+/contact-us/            /contact/        301
 /how-we-test            /how/          301
 /how-we-test/           /how/          301
 /editorial-policy       /how/          301

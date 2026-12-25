@@ -1,0 +1,29 @@
+# Havhome
+
+> Havhome (https://www.havhome.com/) publishes honest home product reviews and buying guides — kitchen finds, home organization, cozy decor and lighting, cleaning, garden and patio, desk and home office, senior comfort and gifts, and pet home essentials. Every guide gives the verdict first, a ranked Top 10 list, honest pros and cons, a comparison table, FAQ, and who each pick is for — and who should skip it. Rankings are research-based (specs, features, owner-feedback patterns) and never paid for; Havhome does not claim hands-on testing. Prices are never printed statically; readers check the live price on Amazon.
+
+## Key pages
+
+- [Home](https://www.havhome.com/): honest home product reviews and buying guides, verdict first.
+- [All buying guides](https://www.havhome.com/guides/): 65 home buying guides and best-of roundups for 2026.
+- [All product reviews](https://www.havhome.com/products/): 128 home product picks compared honestly, each with its own review page.
+- [Home categories](https://www.havhome.com/categories/): kitchen, organization, decor and lighting, cleaning, garden and patio, desk and office, senior comfort, pet home.
+- [How Havhome chooses and reviews products](https://www.havhome.com/how/): research methodology and editorial policy.
+- [About Havhome](https://www.havhome.com/about/): who we are and how we work.
+- [Affiliate disclosure](https://www.havhome.com/disclosure/): how affiliate links work and why commissions never buy rankings.
+- [Contact](https://www.havhome.com/contact/): hello@havhome.com
+
+## Categories
+
+- [Kitchen Finds](https://www.havhome.com/category/kitchen/): best kitchen gadgets, food storage and small-kitchen tools.
+- [Home Organization](https://www.havhome.com/category/organization/): entryway, pantry, closet and under-sink storage.
+- [Cozy Decor & Lighting](https://www.havhome.com/category/decor/): warm lamps, LED strips, throws and bedroom upgrades.
+- [Cleaning & Home Care](https://www.havhome.com/category/cleaning/): spin mops, spot cleaners, cloths and pet-hair removers.
+- [Garden & Patio](https://www.havhome.com/category/garden/): solar lights, planters and herb gardens for small outdoor corners.
+- [Desk & Home Office](https://www.havhome.com/category/desk/): ergonomic chairs, desk lamps, cable fixes and standing desks.
+- [Senior Comfort & Gifts](https://www.havhome.com/category/senior/): reading lights, kitchen helpers and practical comfort gifts.
+- [Pet Home](https://www.havhome.com/pet-home/): pet hair removers, litter boxes, water fountains, dog beds, gates and scratchers.
+
+## Sitemap
+
+- [sitemap.xml](https://www.havhome.com/sitemap.xml): all indexable guides, product reviews and category pages with featured images.
