@@ -99,7 +99,6 @@ nav.links a:hover{background:var(--sage2)}
 .verdict-card b{font-family:Lora,serif;font-size:1.12rem;display:block;margin:5px 0 3px}
 .verdict-card span{color:var(--muted);font-size:.9rem;display:block}
 .verdict-card .row{display:flex;align-items:center;gap:10px;margin-top:11px}
-.pin-badge{position:absolute;top:16px;right:16px;background:#b60023;color:#fff;font-weight:700;border-radius:999px;padding:8px 15px;font-size:.88rem;box-shadow:var(--shadow)}
 .trust{display:grid;grid-template-columns:repeat(4,1fr);border:1px solid var(--line);border-radius:var(--radius);background:var(--surface);overflow:hidden}
 .trust div{padding:18px 20px;border-left:1px solid var(--line)}
 .trust div:first-child{border-left:0}
@@ -393,6 +392,11 @@ nav.links.open{box-shadow:0 18px 34px rgba(20,36,28,.18);z-index:50}
 .contact-form input,.contact-form textarea,.contact-form select{border:1px solid var(--line);border-radius:12px;background:var(--paper);color:var(--ink);padding:12px 14px;width:100%;font:inherit}
 .contact-form textarea{min-height:150px;resize:vertical}
 .contact-form .note{color:var(--muted);font-size:.88rem;margin:0}
+.btn[disabled]{opacity:.65;cursor:wait}
+.contact-form .note.ok{color:#1e6b3a;font-weight:700}
+.contact-form .note.err{color:#b3261e;font-weight:700}
+.news .note.ok{color:#a7e8bd;font-weight:700}
+.news .note.err{color:#ffc4b8;font-weight:700}
 @media(max-width:860px){.legal{grid-template-columns:1fr;gap:20px}.legal-toc{position:static}.legal-toc nav{display:flex;flex-wrap:wrap;gap:4px 16px}.legal-toc button{width:auto}.contact-grid{grid-template-columns:1fr}}
 @media(max-width:960px){.prod-grid{grid-template-columns:repeat(2,1fr)}}
 @media(max-width:600px){.prod-grid{grid-template-columns:1fr}.prod-tile{height:150px}}
@@ -468,7 +472,6 @@ a.prod-tile{display:block;text-decoration:none;color:inherit;cursor:pointer}
     </div>
     <div class="hero-media">
       <img src="assets/hero.webp" alt="Warm, cozy living room with a sofa, rattan lamp, candles and plants in the evening" fetchpriority="high" decoding="async">
-      <a class="pin-badge" href="pinterest/" style="text-decoration:none">Save ideas on Pinterest</a>
       <div class="verdict-card">
         <span class="kicker">★ Guide of the week</span>
         <b>The 15-Minute Entryway Reset</b>
@@ -743,11 +746,16 @@ a.prod-tile{display:block;text-decoration:none;color:inherit;cursor:pointer}
       <p>No spam, no daily deals blast, no selling your address. Unsubscribe in one tap, any time.</p>
     </div>
     <div>
-      <form id="newsForm">
-        <input type="email" required placeholder="you@example.com" aria-label="Email address">
+      <form id="newsForm" action="https://formsubmit.co/hello@havhome.com" method="POST">
+        <input type="hidden" name="_subject" value="New Havhome newsletter signup">
+        <input type="hidden" name="_template" value="table">
+        <input type="hidden" name="_captcha" value="false">
+        <input type="hidden" name="form_type" value="newsletter">
+        <input type="text" name="_honey" style="display:none" tabindex="-1" autocomplete="off" aria-hidden="true">
+        <input type="email" name="email" autocomplete="email" required placeholder="you@example.com" aria-label="Email address">
         <button class="btn" type="submit">Join free</button>
       </form>
-      <p class="note" id="newsNote">Preview only — signup will connect when the site goes live.</p>
+      <p class="note" id="newsNote" role="status" aria-live="polite">One email every Sunday. No spam, ever — unsubscribe in one tap.</p>
     </div>
   </div>
   <section>
@@ -981,12 +989,17 @@ a.prod-tile{display:block;text-decoration:none;color:inherit;cursor:pointer}
     </div>
     <div class="contact-card">
       <h2>Send a message</h2>
-      <p>Fill this in and we'll open your email app with the message addressed to hello@havhome.com, ready to send.</p>
-      <form class="contact-form" id="contactForm">
-        <label>Your name<input type="text" name="name" autocomplete="name" placeholder="Jane Smith"></label>
+      <p>Fill this in and press send — your message lands straight in our inbox at hello@havhome.com.</p>
+      <form class="contact-form" id="contactForm" action="https://formsubmit.co/hello@havhome.com" method="POST">
+        <input type="hidden" name="_subject" value="New Havhome contact message">
+        <input type="hidden" name="_template" value="table">
+        <input type="hidden" name="_captcha" value="false">
+        <input type="hidden" name="form_type" value="contact">
+        <input type="text" name="_honey" style="display:none" tabindex="-1" autocomplete="off" aria-hidden="true">
+        <label>Your name<input type="text" name="name" autocomplete="name" required placeholder="Jane Smith"></label>
         <label>Your email<input type="email" name="email" autocomplete="email" required placeholder="you@example.com"></label>
         <label>Topic
-          <select name="topic">
+          <select name="topic" required>
             <option>General question</option>
             <option>Guide correction</option>
             <option>Product suggestion</option>
@@ -996,8 +1009,8 @@ a.prod-tile{display:block;text-decoration:none;color:inherit;cursor:pointer}
           </select>
         </label>
         <label>Message<textarea name="message" required placeholder="Hi Havhome team, …"></textarea></label>
-        <button class="btn" type="submit">Open in my email app →</button>
-        <p class="note" id="contactNote">This form composes an email in your own mail app — nothing is sent until you press send there. Prefer plain email? Write to <a href="mailto:hello@havhome.com">hello@havhome.com</a>.</p>
+        <button class="btn" type="submit">Send message →</button>
+        <p class="note" id="contactNote" role="status" aria-live="polite">We reply to the email address you give above, usually within 2–3 business days. Prefer plain email? Write to <a href="mailto:hello@havhome.com">hello@havhome.com</a>.</p>
       </form>
     </div>
   </div>
@@ -1749,23 +1762,58 @@ function bindSearchForms(){
 }
 bindSearchForms();
 
-/* contact form -> mailto compose */
-var contactForm=document.getElementById("contactForm");
-if(contactForm)contactForm.onsubmit=function(e){
-  e.preventDefault();
-  var f=new FormData(contactForm);
-  var subject="[Havhome] "+(f.get("topic")||"General question");
-  var body="Hi Havhome team,\n\n"+(f.get("message")||"")+"\n\n— "+(f.get("name")||"")+" ("+(f.get("email")||"")+")";
-  document.getElementById("contactNote").textContent="✓ Opening your email app — press send there to deliver your message to hello@havhome.com.";
-  window.location.href="mailto:hello@havhome.com?subject="+encodeURIComponent(subject)+"&body="+encodeURIComponent(body);
-};
+/* contact + newsletter forms -> FormSubmit, delivered to hello@havhome.com.
+   AJAX first so the visitor stays on the page; if the request itself fails
+   (network/CORS), fall back to a normal form POST to the form's action. */
+function bindFormSubmit(formId,noteId,opts){
+  var form=document.getElementById(formId);
+  if(!form)return;
+  var note=document.getElementById(noteId);
+  var btn=form.querySelector('button[type="submit"]');
+  var btnLabel=btn?btn.textContent:"";
+  function setNote(cls,html){if(note){note.className="note"+(cls?" "+cls:"");note.innerHTML=html;}}
+  function setBusy(busy){if(btn){btn.disabled=busy;btn.textContent=busy?opts.sending:btnLabel;}}
+  form.onsubmit=function(e){
+    e.preventDefault();
+    if(!form.checkValidity()){form.reportValidity();return;}
+    var topic=form.querySelector('[name="topic"]');
+    var subj=form.querySelector('[name="_subject"]');
+    if(topic&&subj)subj.value="New Havhome contact message — "+topic.value;
+    setBusy(true);
+    setNote("",opts.sendingNote);
+    fetch("https://formsubmit.co/ajax/hello@havhome.com",{
+      method:"POST",
+      headers:{"Accept":"application/json"},
+      body:new FormData(form)
+    }).then(function(r){
+      return r.json().catch(function(){return{};}).then(function(data){return{ok:r.ok,data:data};});
+    }).then(function(res){
+      setBusy(false);
+      if(res.ok&&res.data&&String(res.data.success)!=="false"){
+        form.reset();
+        setNote("ok",opts.success);
+      }else{
+        setNote("err",'Something went wrong and your message was not sent. Please try again, or email us directly at <a href="mailto:hello@havhome.com">hello@havhome.com</a>.');
+      }
+    }).catch(function(){
+      /* Request never reached FormSubmit — retry as a plain form POST. */
+      setNote("",opts.sendingNote);
+      form.submit();
+    });
+  };
+}
+bindFormSubmit("contactForm","contactNote",{
+  sending:"Sending…",
+  sendingNote:"Sending your message…",
+  success:"✓ Message sent — thank you! We'll reply to your email within 2–3 business days."
+});
+bindFormSubmit("newsForm","newsNote",{
+  sending:"Joining…",
+  sendingNote:"Adding you to the list…",
+  success:"✓ You're on the list — welcome to the Sunday Havhome letter!"
+});
 
-/* newsletter + burger */
-document.getElementById("newsForm").onsubmit=function(e){
-  e.preventDefault();
-  document.getElementById("newsNote").textContent="✓ Looks good! Signup will activate when havhome.com goes live.";
-  e.target.reset();
-};
+/* burger */
 var nav=document.getElementById("navLinks");
 var burger=document.getElementById("burger");
 burger.onclick=function(){
