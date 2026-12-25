@@ -1,0 +1,64 @@
+# Havhome — clean URLs on Cloudflare Pages
+# Upload this file to the ROOT of the Pages output (next to index.html in the
+# GitHub repo), then redeploy. Direct visits / refreshes on clean routes like
+# /guide/pet-hair/ serve index.html with a 200 rewrite (URL stays clean, no #),
+# and the History-API router in index.html renders the right page.
+# Rules are explicit per route so /assets/* files are never rewritten.
+
+# Detail pages (guide / product / category / search)
+/guide/*                /index.html   200
+/product/*              /index.html   200
+/category/*             /index.html   200
+/search/*               /index.html   200
+
+# Top-level pages (with and without trailing slash)
+/picks                  /index.html   200
+/picks/                 /index.html   200
+/products               /index.html   200
+/products/              /index.html   200
+/categories             /index.html   200
+/categories/            /index.html   200
+/guides                 /index.html   200
+/guides/                /index.html   200
+/pinterest              /index.html   200
+/pinterest/             /index.html   200
+/how                    /index.html   200
+/how/                   /index.html   200
+/about                  /index.html   200
+/about/                 /index.html   200
+/contact                /index.html   200
+/contact/               /index.html   200
+/saved                  /index.html   200
+/saved/                 /index.html   200
+/newsletter             /index.html   200
+/newsletter/            /index.html   200
+/disclosure             /index.html   200
+/disclosure/            /index.html   200
+/privacy                /index.html   200
+/privacy/               /index.html   200
+/terms                  /index.html   200
+/terms/                 /index.html   200
+/cookies                /index.html   200
+/cookies/               /index.html   200
+
+# Long-form aliases the router also understands
+/privacy-policy         /index.html   200
+/privacy-policy/        /index.html   200
+/terms-of-use           /index.html   200
+/terms-of-use/          /index.html   200
+/terms-and-conditions   /index.html   200
+/terms-and-conditions/  /index.html   200
+/cookie-policy          /index.html   200
+/cookie-policy/         /index.html   200
+/affiliate-disclosure   /index.html   200
+/affiliate-disclosure/  /index.html   200
+/about-us               /index.html   200
+/about-us/              /index.html   200
+/contact-us             /index.html   200
+/contact-us/            /index.html   200
+/how-we-test            /index.html   200
+/how-we-test/           /index.html   200
+/editorial-policy       /index.html   200
+/editorial-policy/      /index.html   200
+/editorial              /index.html   200
+/editorial/             /index.html   200
