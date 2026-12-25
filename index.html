@@ -464,6 +464,26 @@ a.prod-tile{display:block;text-decoration:none;color:inherit;cursor:pointer}
 .quick-verdict h3{font-size:1.2rem;margin:2px 0 5px}
 .quick-verdict p{color:var(--muted);margin:0 0 10px}
 @media(max-width:700px){.rank-item{grid-template-columns:1fr}.rank-media{min-height:220px}.rank-pc{grid-template-columns:1fr}.quick-verdict{grid-template-columns:1fr}.quick-verdict img{width:100%;height:180px}.rank-cta{flex-direction:column}.rank-cta .btn{width:100%}}
+
+/* category images uniform small + one-line bottom category menu */
+.cat-grid{grid-template-columns:repeat(4,1fr);gap:14px}
+.cat,.cat.wide{grid-column:auto;min-height:185px;height:185px}
+.cat h3{font-size:1.14rem}
+.cat p{font-size:.86rem}
+.cat-hero{grid-template-columns:1.28fr .72fr}
+.cat-hero>img{min-height:0;height:100%;max-height:360px}
+.cat-hero-txt{padding:26px 32px}
+.cat-hero-txt h1{font-size:clamp(1.8rem,3vw,2.35rem)}
+.catnav .wrap{display:flex;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;gap:2px;justify-content:space-between;padding:6px 0}
+.catnav .wrap::-webkit-scrollbar{display:none}
+.catnav a{white-space:nowrap;flex:0 0 auto;font-size:.84rem;padding:7px 9px;min-height:34px}
+nav.links{flex-wrap:nowrap}
+nav.links a{white-space:nowrap}
+.foot{gap:24px}
+footer a{padding:3px 0;min-height:28px;font-size:.94rem;white-space:nowrap}
+.foot-bottom{white-space:nowrap;overflow-x:auto;scrollbar-width:none}
+@media(max-width:960px){.cat-grid{grid-template-columns:repeat(2,1fr)}.cat,.cat.wide{height:170px;min-height:170px}.cat-hero{grid-template-columns:1fr}.cat-hero>img{height:200px;max-height:200px}.catnav{display:block}.catnav .wrap{justify-content:flex-start}}
+@media(max-width:600px){.cat,.cat.wide{height:155px;min-height:155px}.cat-hero>img{height:165px;max-height:165px}.cat-hero-txt{padding:24px 22px}}
 </style>
 </head>
 <body>
@@ -1725,7 +1745,7 @@ function catTile(c,wide){
   a.innerHTML='<img src="'+c.img+'" alt="'+c.alt+'" loading="lazy" decoding="async"><span class="cat-txt"><h3>'+c.name+'</h3><p>'+c.desc+' · '+guidesIn(c.id).length+' guide'+(guidesIn(c.id).length===1?"":"s")+' · '+productsIn(c.id).length+' product picks →</p></span>';
   return a;
 }
-function fillCats(el){el.innerHTML="";CATS.forEach(function(c,i){el.appendChild(catTile(c,i===0))})}
+function fillCats(el){el.innerHTML="";CATS.forEach(function(c,i){el.appendChild(catTile(c,false))})}
 function pinTile(p){
   var a=document.createElement("a"); a.className="pin"; a.href="guide/"+p.guide+"/";
   a.innerHTML='<img src="'+p.img+'" alt="'+p.alt+'" loading="lazy" decoding="async"><span class="pin-txt"><span>'+p.top+'</span><b>'+p.big+'</b></span><span class="pin-foot">havhome.com <i>Save</i></span>';
