@@ -16,8 +16,6 @@
 /pet-home/              /index.html   200
 
 # Top-level pages (with and without trailing slash)
-/picks                  /index.html   200
-/picks/                 /index.html   200
 /products               /index.html   200
 /products/              /index.html   200
 /categories             /index.html   200

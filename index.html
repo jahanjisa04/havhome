@@ -11,7 +11,7 @@
    it is that subpath. A <base> makes every relative link/asset resolve from
    there, so /guide/pet-hair/ loads /assets/... and links stay clean (no #). */
 (function(){
-  var heads={guide:1,guides:1,product:1,products:1,category:1,categories:1,picks:1,pinterest:1,how:1,about:1,contact:1,saved:1,newsletter:1,disclosure:1,privacy:1,terms:1,cookies:1,search:1,"pet-home":1,"privacy-policy":1,"terms-of-use":1,"terms-and-conditions":1,"cookie-policy":1,"affiliate-disclosure":1,"about-us":1,"contact-us":1,"how-we-test":1,"editorial-policy":1,editorial:1};
+  var heads={guide:1,guides:1,product:1,products:1,category:1,categories:1,pinterest:1,how:1,about:1,contact:1,saved:1,newsletter:1,disclosure:1,privacy:1,terms:1,cookies:1,search:1,"pet-home":1,"privacy-policy":1,"terms-of-use":1,"terms-and-conditions":1,"cookie-policy":1,"affiliate-disclosure":1,"about-us":1,"contact-us":1,"how-we-test":1,"editorial-policy":1,editorial:1};
   var parts=location.pathname.split("/").filter(function(x){return x.length});
   var base;
   if(/(^|\.)havhome\.com$/i.test(location.hostname)||/\.pages\.dev$/i.test(location.hostname)){
@@ -695,7 +695,6 @@ a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,te
     <button class="burger" id="burger" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="navLinks">☰</button>
     <nav class="links" id="navLinks">
       <a href="./" data-nav="home">Home</a>
-      <a href="picks/" data-nav="picks">Top Picks</a>
       <a href="products/" data-nav="products">Products</a>
       <a href="categories/" data-nav="categories">Categories</a>
       <a href="guides/" data-nav="guides">All Guides</a>
@@ -724,7 +723,7 @@ a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,te
         <a class="chip" href="category/senior/" style="text-decoration:none">Gifts for Mom</a>
       </div>
       <div class="hero-cta">
-        <a class="btn" href="picks/">See this week's top picks →</a>
+        <a class="btn" href="products/">Browse all products →</a>
         <a class="btn ghost" href="guides/">Browse all guides</a>
       </div>
       <div class="hero-stats">
@@ -763,7 +762,7 @@ a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,te
   <section>
     <div class="sec-head">
       <div><span class="kicker">This week's shortlist</span><h2>Top picks, at a glance</h2><p>A clear badge, an honest rating, what we love, what we don't — then check the live price on Amazon.</p></div>
-      <a class="btn ghost" href="picks/">Open Top Picks page →</a>
+      <a class="btn ghost" href="products/">All products →</a>
     </div>
     <div class="picks" id="homePicks"></div>
   </section>
@@ -819,8 +818,8 @@ a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,te
   </div>
   <section style="padding-top:28px"><div class="cat-grid" id="allCats"></div></section>
   <div class="big-cta">
-    <div><h2>Not sure where to start?</h2><p>Begin with this week's top picks — the three finds we'd buy first.</p></div>
-    <a class="btn" href="picks/">See top picks →</a>
+    <div><h2>Not sure where to start?</h2><p>Begin with our product reviews — the finds we'd buy first, downsides included.</p></div>
+    <a class="btn" href="products/">See all products →</a>
   </div>
 </div>
 
@@ -846,27 +845,6 @@ a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,te
 
 <!-- ================= SINGLE GUIDE PAGE (dynamic) ================= -->
 <div class="page" id="page-guide"><div id="guideContent"></div></div>
-
-<!-- ================= TOP PICKS PAGE ================= -->
-<div class="page" id="page-picks">
-  <nav class="crumb"><a href="./">Home</a><span>›</span><span>Top picks</span></nav>
-  <div class="page-head">
-    <span class="kicker">This week's shortlist</span>
-    <h1>Top picks</h1>
-    <p>The finds we'd buy first right now — best overall, best budget and best gift. Each pick links to the full guide behind it, downsides included.</p>
-    <p class="byline">By <b>the Havhome editors</b> · Updated December 2026 · We never print static prices — tap any pick to check the live price on Amazon.</p>
-  </div>
-  <section style="padding-top:28px"><div class="picks" id="allPicks"></div></section>
-  <section>
-    <div class="sec-head"><div><span class="kicker">How a pick earns its badge</span><h2>Best overall ≠ most expensive</h2><p>We compare the field, cut anything flimsy, then judge on real-home fit: size, cleaning, durability and who it's actually for.</p></div></div>
-    <div class="how">
-      <div class="step"><span class="num">01</span><h3>Compare the field</h3><p>Top-rated options lined up side by side; anything with a pattern of returns is cut.</p></div>
-      <div class="step"><span class="num">02</span><h3>Check real-home fit</h3><p>Measurements, cords, refills, noise — the details that decide month six, not day one.</p></div>
-      <div class="step"><span class="num">03</span><h3>Say who it's for</h3><p>Best overall, best budget, best gift — plus who should skip it entirely.</p></div>
-    </div>
-    <p style="margin-top:20px"><a class="btn ghost" href="how/">Read the full method →</a></p>
-  </section>
-</div>
 
 <!-- ================= PINTEREST PAGE ================= -->
 <div class="page" id="page-pinterest">
@@ -1040,7 +1018,7 @@ a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,te
 <div class="legal-callout"><span class="req">As an Amazon Associate I earn from qualifying purchases.</span><p>Havhome is a participant in the Amazon Services LLC Associates Program, an affiliate advertising program designed to provide a means for sites to earn advertising fees by advertising and linking to Amazon.com and affiliated sites.</p></div>
 <h2 id="d-how">How affiliate links work on Havhome</h2>
 <p>Some links on Havhome are affiliate links. When you click one of those links and buy something — on Amazon or another retailer — Havhome may earn a small commission from that retailer. <b>The price you pay is exactly the same</b> whether you use our link or go to the retailer directly. The commission comes out of the retailer's margin, not your pocket, and it is what keeps Havhome's guides free to read.</p>
-<p>Affiliate links appear in our buying guides, product cards, top-picks lists and category pages. You can recognize them by buttons such as “Check price on Amazon,” which open the retailer's site in a new tab.</p>
+<p>Affiliate links appear in our buying guides, product cards, product lists and category pages. You can recognize them by buttons such as “Check price on Amazon,” which open the retailer's site in a new tab.</p>
 <h2 id="d-ftc">FTC disclosure</h2>
 <p>In accordance with the U.S. Federal Trade Commission's guidelines on endorsements and testimonials (16 CFR Part 255), Havhome discloses its affiliate relationships in full on this page, which is linked from the footer of every page on the site. We only recommend products we believe are genuinely worth considering for the readers and homes described in each guide, and our opinions are our own.</p>
 <h2 id="d-independence">Commissions never buy rankings</h2>
@@ -1311,7 +1289,7 @@ a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,te
       </div>
       <div><h4>Categories</h4><div id="footCats"></div></div>
       <div><h4>Havhome</h4>
-        <a href="./">Home</a><a href="picks/">Top picks</a><a href="products/">All products</a><a href="categories/">Categories</a><a href="guides/">All guides</a>
+        <a href="./">Home</a><a href="products/">All products</a><a href="categories/">Categories</a><a href="guides/">All guides</a>
         <a href="saved/">Saved guides</a><a href="newsletter/">Newsletter</a>
       </div>
       <div><h4>Legal &amp; trust</h4>
@@ -1981,7 +1959,6 @@ function renderGuidesPage(){
 
 function renderAll(){
   fillPicks(document.getElementById("homePicks"));
-  fillPicks(document.getElementById("allPicks"));
   fillCats(document.getElementById("homeCats"));
   fillCats(document.getElementById("allCats"));
   fillGuides(document.getElementById("homeGuides"),GUIDES.slice(-6).reverse());
@@ -2226,7 +2203,7 @@ CATS.forEach(function(c){
 });
 document.getElementById("aboutMap").innerHTML=
   '<div><h3>Categories</h3>'+CATS.map(function(c){return '<a href="'+catUrl(c)+'">'+c.name+'</a>'}).join("")+'</div>'
-  +'<div><h3>Guides</h3><a href="guides/">All guides</a><a href="picks/">Top picks</a><a href="products/">All products</a><a href="guide/entryway/">Guide of the week</a><a href="saved/">Saved guides</a></div>'
+  +'<div><h3>Guides</h3><a href="guides/">All guides</a><a href="products/">All products</a><a href="guide/entryway/">Guide of the week</a><a href="saved/">Saved guides</a></div>'
   +'<div><h3>Legal &amp; trust</h3><a href="about/">About us</a><a href="contact/">Contact</a><a href="how/">How we test / Editorial policy</a><a href="disclosure/">Affiliate disclosure</a><a href="privacy/">Privacy policy</a><a href="terms/">Terms of use</a><a href="cookies/">Cookie policy</a><a href="newsletter/">Newsletter</a></div>';
 
 /* search forms */
@@ -2302,7 +2279,7 @@ burger.onclick=function(){
 };
 
 /* router — every section is its own page, clean URLs via the History API */
-var TITLES={home:"Havhome — Cozy Home Finds, Honestly Reviewed",categories:"All Categories — Havhome",guides:"All Guides — Havhome",picks:"Top Picks — Havhome",products:"All Products — Havhome",pinterest:"Pinterest Pins — Havhome",how:"How We Test / Editorial Policy — Havhome",about:"About Us — Havhome",saved:"Saved Guides — Havhome",newsletter:"Newsletter — Havhome",disclosure:"Affiliate Disclosure — Havhome",privacy:"Privacy Policy — Havhome",terms:"Terms of Use — Havhome",cookies:"Cookie Policy — Havhome",contact:"Contact — Havhome",notfound:"Page Not Found — Havhome"};
+var TITLES={home:"Havhome — Cozy Home Finds, Honestly Reviewed",categories:"All Categories — Havhome",guides:"All Guides — Havhome",products:"All Products — Havhome",pinterest:"Pinterest Pins — Havhome",how:"How We Test / Editorial Policy — Havhome",about:"About Us — Havhome",saved:"Saved Guides — Havhome",newsletter:"Newsletter — Havhome",disclosure:"Affiliate Disclosure — Havhome",privacy:"Privacy Policy — Havhome",terms:"Terms of Use — Havhome",cookies:"Cookie Policy — Havhome",contact:"Contact — Havhome",notfound:"Page Not Found — Havhome"};
 var ALIASES={"privacy-policy":"privacy","terms-of-use":"terms","terms-and-conditions":"terms","cookie-policy":"cookies","affiliate-disclosure":"disclosure","about-us":"about","contact-us":"contact","how-we-test":"how","editorial-policy":"how","editorial":"how"};
 function showPage(id,title,navKey,catId){
   document.querySelectorAll(".page").forEach(function(p){p.classList.toggle("active",p.id==="page-"+id)});
