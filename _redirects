@@ -11,6 +11,10 @@
 /category/*             /index.html   200
 /search/*               /index.html   200
 
+# Pet Home category (clean URL)
+/pet-home               /index.html   200
+/pet-home/              /index.html   200
+
 # Top-level pages (with and without trailing slash)
 /picks                  /index.html   200
 /picks/                 /index.html   200
