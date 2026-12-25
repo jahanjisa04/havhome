@@ -686,6 +686,24 @@ a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,te
   table.compare td{flex-direction:column;gap:2px}
   table.compare td::before{flex:none}
 }
+
+/* ---- mobile hero side-cut fix ---- */
+@media(max-width:960px){
+  #page-home .hero{grid-template-columns:minmax(0,1fr);width:100%;max-width:100%}
+  #page-home .hero>*{min-width:0;max-width:100%}
+  #page-home .hero-media{width:100%;min-width:0}
+  #page-home .hero-media>img{width:100%;max-width:100%}
+  #page-home .verdict-card{max-width:calc(100% - 32px)}
+}
+@media(max-width:600px){
+  #page-home .hero{overflow:visible}
+  #page-home .hero::before{left:0;right:0;width:auto}
+  #page-home .quick{margin-inline:0;padding-inline:0;max-width:100%}
+  #page-home .hero h1,#page-home .hero p.lede{max-width:100%;overflow-wrap:break-word}
+  .hero-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+  .hero-stats span{min-width:0}
+  #page-home .verdict-card{position:static;width:100%;max-width:100%}
+}
 </style>
 </head>
 <body>
