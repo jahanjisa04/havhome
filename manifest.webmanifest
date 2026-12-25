@@ -1,0 +1,20 @@
+{
+  "name": "Havhome \u2014 Cozy Home Finds, Honestly Reviewed",
+  "short_name": "Havhome",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#fbf9f5",
+  "theme_color": "#1e3a2f",
+  "icons": [
+    {
+      "src": "/assets/havhome-logo.png",
+      "sizes": "1000x1000",
+      "type": "image/png"
+    },
+    {
+      "src": "/assets/favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml"
+    }
+  ]
+}

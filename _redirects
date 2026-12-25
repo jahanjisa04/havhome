@@ -43,24 +43,30 @@
 /cookies                /index.html   200
 /cookies/               /index.html   200
 
-# Long-form aliases the router also understands
-/privacy-policy         /index.html   200
-/privacy-policy/        /index.html   200
-/terms-of-use           /index.html   200
-/terms-of-use/          /index.html   200
-/terms-and-conditions   /index.html   200
-/terms-and-conditions/  /index.html   200
-/cookie-policy          /index.html   200
-/cookie-policy/         /index.html   200
-/affiliate-disclosure   /index.html   200
-/affiliate-disclosure/  /index.html   200
-/about-us               /index.html   200
-/about-us/              /index.html   200
-/contact-us             /index.html   200
-/contact-us/            /index.html   200
-/how-we-test            /index.html   200
-/how-we-test/           /index.html   200
-/editorial-policy       /index.html   200
-/editorial-policy/      /index.html   200
-/editorial              /index.html   200
-/editorial/             /index.html   200
+# Long-form aliases 301 to their canonical primary URL (no duplicate pages)
+/privacy-policy         /privacy/      301
+/privacy-policy/        /privacy/      301
+/terms-of-use           /terms/        301
+/terms-of-use/          /terms/        301
+/terms-and-conditions   /terms/        301
+/terms-and-conditions/  /terms/        301
+/cookie-policy          /cookies/      301
+/cookie-policy/         /cookies/      301
+/affiliate-disclosure   /disclosure/   301
+/affiliate-disclosure/  /disclosure/   301
+/about-us               /about/        301
+/about-us/              /about/        301
+/contact-us             /contact/      301
+/contact-us/            /contact/      301
+/how-we-test            /how/          301
+/how-we-test/           /how/          301
+/editorial-policy       /how/          301
+/editorial-policy/      /how/          301
+/editorial              /how/          301
+/editorial/             /how/          301
+
+# Removed / duplicate routes 301 to canonical
+/picks                  /products/     301
+/picks/                 /products/     301
+/category/pet-home      /pet-home/     301
+/category/pet-home/     /pet-home/     301
