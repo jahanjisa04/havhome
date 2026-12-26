@@ -237,12 +237,14 @@ var CAT_SOURCES={
 function sentence(x){x=String(x||"").trim();return x?(/[.!?]$/.test(x)?x:x+"."):""}
 function lowerFirst(x){x=String(x||"");return x?x.charAt(0).toLowerCase()+x.slice(1):x}
 function pickWhy(p,i,g,t10){
- var d=p.d||[];var feats=(d[0]||"").split("|").filter(Boolean);
+ var d=p.d||[];var structured=String(d[0]||"").indexOf("|")>-1;
+ var feats=structured?String(d[0]).split("|").filter(Boolean):d.slice(0,3);
  var lead=i===0?"It takes first place for "+t10[1]+" because its strengths line up with the job most readers described: "+lowerFirst(sentence(g.forWho))
-   :"At #"+(i+1)+", it is the better answer when "+lowerFirst(sentence(d[2]||p.best));
+   :"At #"+(i+1)+", it is the better answer for "+lowerFirst(sentence(structured?(d[2]||p.best):p.best));
  var detail=feats.length?["The details that matter here are ","In practical terms: ","The useful specifics are ","What separates it in use: ","Look for "][i%5]+feats.slice(0,3).join(", ").toLowerCase()+".":"";
- var fit=d[3]?"Choose a different pick if "+lowerFirst(sentence(d[3])):"";
- var care=d[4]?["Day to day: ","Living with it: ","Upkeep note: ","Routine check: ","After the first week: "][i%5]+lowerFirst(sentence(d[4])):"";
+ var fit=structured&&d[3]?"Choose a different pick if "+lowerFirst(sentence(d[3])):"Weigh the downside first: "+lowerFirst(sentence(p.con));
+ var careText=structured?d[4]:d[d.length-1];
+ var care=careText?["Day to day: ","Living with it: ","Upkeep note: ","Routine check: ","After the first week: "][i%5]+lowerFirst(sentence(careText)):"";
  return sentence(p.blurb)+" "+lead+" "+detail+" "+fit+" "+care;
 }
 function sourceBox(g){
