@@ -1,6 +1,5 @@
 # Havhome — all search and AI-search crawlers welcome.
-# Saved/Pinterest/search pages carry noindex meta instead of a block,
-# so crawlers can see and honour it.
+# Search results are blocked below; saved/Pinterest pages carry noindex meta.
 User-agent: *
 Allow: /
 Disallow: /search/

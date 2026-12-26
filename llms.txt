@@ -1,11 +1,11 @@
 # Havhome
 
-> Havhome (https://www.havhome.com/) publishes honest home product reviews and buying guides — kitchen finds, home organization, cozy decor and lighting, cleaning, garden and patio, desk and home office, senior comfort and gifts, and pet home essentials. Every guide gives the verdict first, a ranked Top 10 list, honest pros and cons, a comparison table, FAQ, and who each pick is for — and who should skip it. Rankings are research-based (specs, features, owner-feedback patterns) and never paid for; Havhome does not claim hands-on testing. Prices are never printed statically; readers check the live price on Amazon.
+> Havhome (https://www.havhome.com/) publishes honest home product reviews and buying guides — kitchen finds, home organization, cozy decor and lighting, cleaning, garden and patio, desk and home office, senior comfort and gifts, and pet home essentials. Every guide gives the verdict first, a short ranked list of only relevant picks (no filler), honest pros and cons, a comparison table, FAQ, and who each pick is for — and who should skip it. Rankings are research-based (specs, features, owner-feedback patterns) and never paid for; Havhome does not claim hands-on testing. Prices are never printed statically; readers check the current price on Amazon.
 
 ## Key pages
 
 - [Home](https://www.havhome.com/): honest home product reviews and buying guides, verdict first.
-- [All buying guides](https://www.havhome.com/guides/): 115 home buying guides and best-of roundups for 2026.
+- [All buying guides](https://www.havhome.com/guides/): 104 home buying guides and best-of roundups for 2026.
 - [All product reviews](https://www.havhome.com/products/): 288 home product picks compared honestly, each with its own review page.
 - [Home categories](https://www.havhome.com/categories/): kitchen, organization, decor and lighting, cleaning, garden and patio, desk and office, senior comfort, pet home.
 - [How Havhome chooses and reviews products](https://www.havhome.com/how/): research methodology and editorial policy.

@@ -25,7 +25,7 @@ function productSection(catId,heading,intro){
 }
 function mountProductGrids(root){
   (root||document).querySelectorAll("[data-prod-grid]").forEach(function(el){
-    fillProducts(el,productsIn(el.dataset.prodGrid).slice(0,12));
+    fillProducts(el,productsIn(el.dataset.prodGrid));Array.prototype.forEach.call(el.children,function(x,i){x.style.display=i<12?"":"none"});
   });
 }
 var toastTimer=null;
@@ -49,7 +49,7 @@ function guideCard(g){
   var el=document.createElement("article"); el.className="card";
   el.innerHTML='<div class="thumb"><a href="guide/'+g.id+'/"><img src="'+g.img+'" alt="'+g.alt+'" loading="lazy" decoding="async"></a>'
     +'<span class="tag">'+catName[g.cat]+'</span>'
-    +'<button class="save'+(saved[g.id]?" on":"")+'" type="button" data-save="'+g.id+'" aria-label="Save guide">'+(saved[g.id]?"♥":"♡")+'</button></div>'
+    +'<button class="save'+(saved[g.id]?" on":"")+'" type="button" data-save="'+g.id+'" aria-pressed="'+(!!saved[g.id])+'" aria-label="Save guide: '+g.title+'">'+(saved[g.id]?"♥":"♡")+'</button></div>'
     +'<div class="card-body"><h3><a href="guide/'+g.id+'/">'+g.title+'</a></h3><p>'+g.text+'</p>'
     +'<span class="byline">By <a href="author/"><b>Havhome Editorial Team</a></b> · Updated '+g.updated+' · '+g.mins+' min</span>'
     +'<div class="row"><a class="btn" href="guide/'+g.id+'/" aria-label="Read the verdict: '+g.title+'">Read the verdict</a></div></div>';
@@ -64,7 +64,7 @@ function updateSavedUI(id){
   var sc=document.getElementById("savedCount");
   if(sc)sc.textContent=Object.keys(saved).filter(function(k){return saved[k]}).length;
   document.querySelectorAll('[data-save="'+id+'"]').forEach(function(b){
-    b.classList.toggle("on",!!saved[id]); b.textContent=saved[id]?"♥":"♡";
+    b.classList.toggle("on",!!saved[id]); b.textContent=saved[id]?"♥":"♡"; b.setAttribute("aria-pressed",!!saved[id]);
   });
   renderSaved();
 }
@@ -113,7 +113,7 @@ if(!filtersEl)return;filtersEl.innerHTML="";
 var guideLimit=24;function renderGuidesPage(){
   var box=document.getElementById("allGuides"); if(!box)return;
   var list=(guideFilter==="all"?GUIDES.slice():guidesIn(guideFilter).slice()).reverse();
-  fillGuides(box,list.slice(0,guideLimit));
+  fillGuides(box,list);Array.prototype.forEach.call(box.children,function(el,i){el.style.display=i<guideLimit?"":"none"});
   var more=document.getElementById("guidesMore"); if(more){more.style.display=list.length>guideLimit?"":"none";more.textContent="Load more guides ("+Math.min(guideLimit,list.length)+" of "+list.length+" shown)";more.onclick=function(){guideLimit+=24;renderGuidesPage()};}
   var empty=document.getElementById("guidesEmpty");
   if(empty)empty.style.display=list.length?"none":"block";
@@ -123,7 +123,7 @@ function renderAll(){
   fillPicks(document.getElementById("homePicks"));
   fillCats(document.getElementById("homeCats"));
   fillCats(document.getElementById("allCats"));
-  fillGuides(document.getElementById("homeGuides"),GUIDES.slice(-6).reverse());
+  fillGuides(document.getElementById("homeGuides"),CATS.map(function(c){var l=guidesIn(c.id);return l[l.length-1]}).filter(Boolean).slice(0,6));
   fillPins(document.getElementById("allPins"),PINS);
   renderGuidesPage();
   renderSaved();
@@ -164,9 +164,9 @@ function renderProduct(p){
     +'<div style="background:var(--sage2)"><b style="color:var(--ink)">✕ Skip if…</b><span style="color:var(--muted)">'+d[3]+'</span></div></div></section>'
     +'<section><div class="sec-head"><div><span class="kicker">Day to day</span><h2>How to use &amp; care for it</h2></div></div>'
     +'<div class="prose"><p style="font-size:1.05rem">'+d[4]+'</p></div></section>'
-    +'<section><div class="sec-head"><div><span class="kicker">Questions readers ask</span><h2>'+p.name+' FAQ</h2></div></div>'
+    +'<section><div class="sec-head"><div><span class="kicker">Common questions</span><h2>'+p.name+' FAQ</h2></div></div>'
     +'<div class="faq"><details open><summary>'+d[5]+'</summary><p>'+d[6]+'</p></details>'
-    +'<details><summary>Where can I check the current price?</summary><p>Prices on Amazon change often, so we never print a static price here. Use the “Check price on Amazon” button above for the live price and availability.</p></details>'
+    +'<details><summary>Where can I check the current price?</summary><p>Prices on Amazon change often, so we never print a static price here. Use the “Check price on Amazon” button above for the current price and availability.</p></details>'
     +'</div>'
     +'<div class="final-verdict"><p><b>Final verdict</b>'+p.best+'. '+p.blurb+'</p><a class="btn" href="'+p.url+'" target="_blank" data-amazon rel="sponsored nofollow noopener" aria-label="Check price on Amazon for '+p.name+'">Check price on Amazon ↗</a></div></section>'
     +'<div class="prevnext"><a href="product/'+prev.slug+'/"><span>← Previous product</span><b>'+prev.name+'</b></a>'
@@ -194,7 +194,7 @@ function renderProductsPage(){
     filtersEl.appendChild(b);
   });
   var plist=productFilter==="all"?PRODUCTS:productsIn(productFilter);
-  fillProducts(document.getElementById("allProducts"),plist.slice(0,productLimit));
+  fillProducts(document.getElementById("allProducts"),plist);Array.prototype.forEach.call(document.getElementById("allProducts").children,function(el,i){el.style.display=i<productLimit?"":"none"});
   var pmore=document.getElementById("productsMore"); if(pmore){pmore.style.display=plist.length>productLimit?"":"none";pmore.textContent="Load more products ("+Math.min(productLimit,plist.length)+" of "+plist.length+" shown)";pmore.onclick=function(){productLimit+=24;renderProductsPage()};}
 }
 
@@ -207,15 +207,15 @@ function renderCategory(c){
     +'<div class="cat-hero"><div class="cat-hero-txt">'
     +'<span class="kicker">Category · '+c.desc+'</span><h1>'+c.name+'</h1><p>'+c.long+'</p>'
     +'<p class="cat-tip">★ '+c.tip+'</p>'
-    +'<div class="meta"><span>'+list.length+' guide'+(list.length===1?"":"s")+'</span><span>'+productsIn(c.id).length+' product picks</span><span>Top 10 in every guide</span><span>Pros &amp; cons always</span></div>'
+    +'<div class="meta"><span>'+list.length+' guide'+(list.length===1?"":"s")+'</span><span>'+productsIn(c.id).length+' product picks</span><span>Only relevant picks — no filler</span><span>Pros &amp; cons always</span></div>'
     +'<div class="cat-links">'+(list.length?'<a href="guide/'+list[0].id+'/">Start here: '+list[0].title+' →</a>':"")+'<a href="products/">Browse all product reviews</a><a href="categories/">All home categories</a></div>'
     +'</div><img src="'+c.img+'" alt="'+c.alt+'"></div>'
     +'<div class="big-cta" style="margin-top:22px"><div><span class="kicker">Start here</span><h2>'+c.tip+'</h2><p>New to '+c.name.toLowerCase()+'? Begin with the guide below, then browse the rest.</p></div>'
     +(list.length?'<a class="btn" href="guide/'+list[0].id+'/">Open the first guide →</a>':"")+'</div>'
-    +'<section><div class="sec-head"><div><span class="kicker">Blog posts · '+c.name+'</span><h2>'+c.name+' guides &amp; buying advice</h2><p>Blog posts only — each opens on its own page with a Top 10 product list, buying guide, comparison table and FAQ.</p></div><a class="btn ghost" href="guides/">All guides →</a></div>'
+    +'<section><div class="sec-head"><div><span class="kicker">Blog posts · '+c.name+'</span><h2>'+c.name+' guides &amp; buying advice</h2><p>Blog posts only — each opens on its own page with a short, relevant pick list, buying guide, comparison table and FAQ.</p></div><a class="btn ghost" href="guides/">All guides →</a></div>'
     +'<div class="guide-grid" id="catGuides"></div></section>'
     +productSection(c.id,"Top "+c.name+" picks on Amazon","Products only in this section — "+productsIn(c.id).length+" popular, well-reviewed picks for this corner of the home, each with its own review page and a live-price link to Amazon.")
-    +((typeof CAT_SEO!=="undefined"&&CAT_SEO[c.id]&&CAT_SEO[c.id].faq)?'<section><div class="sec-head"><div><span class="kicker">Questions readers ask</span><h2>'+c.name+' FAQ</h2></div></div><div class="faq">'+CAT_SEO[c.id].faq.map(function(f){return '<details><summary>'+f[0]+'</summary><p>'+f[1]+'</p></details>'}).join("")+'</div></section>':"")
+    +((typeof CAT_SEO!=="undefined"&&CAT_SEO[c.id]&&CAT_SEO[c.id].faq)?'<section><div class="sec-head"><div><span class="kicker">Common questions</span><h2>'+c.name+' FAQ</h2></div></div><div class="faq">'+CAT_SEO[c.id].faq.map(function(f){return '<details><summary>'+f[0]+'</summary><p>'+f[1]+'</p></details>'}).join("")+'</div></section>':"")
     +'<section><div class="sec-head"><div><span class="kicker">Keep browsing</span><h2>Other home categories</h2></div><a class="btn ghost" href="categories/">All categories →</a></div>'
     +'<div class="other-cats">'+others.map(function(o){return '<a href="'+catUrl(o)+'">'+o.name+'</a>'}).join("")+'</div></section>';
   fillGuides(document.getElementById("catGuides"),list);
@@ -224,32 +224,54 @@ function renderCategory(c){
 
 var TOP10={};
 /* guide page */
-var CAT_SOURCES={
- kitchen:[["FDA: Are You Storing Food Safely?","https://www.fda.gov/consumers/consumer-updates/are-you-storing-food-safely","covered containers, refrigerator at or below 40°F and freezer at 0°F"]],
- organization:[["FDA: Are You Storing Food Safely?","https://www.fda.gov/consumers/consumer-updates/are-you-storing-food-safely","cool, dry cupboard storage and covered refrigerated food"]],
- decor:[["U.S. Department of Energy: Consumer Guide to Energy-Efficient Lighting","https://www.energy.gov/sites/default/files/2021-08/ES-EE%20Lighting_080921.pdf","brightness in lumens and warmer versus cooler light appearance"]],
- cleaning:[["EPA: Identifying Greener Cleaning Products","https://www.epa.gov/greenerproducts/identifying-greener-cleaning-products","Safer Choice ingredients, VOCs and indoor-air considerations"]],
- garden:[["USDA Plant Hardiness Zone Map","https://planthardiness.ars.usda.gov/","which perennial plants are most likely to thrive by location"]],
- desk:[["OSHA: Computer Workstations — Positions","https://www.osha.gov/etools/computer-workstations/positions","neutral posture, supported feet and back, and changing position through the day"]],
- senior:[["CDC: Preventing Falls and Hip Fractures","https://www.cdc.gov/falls/prevention/index.html","brighter light, removing trip hazards and bathroom grab bars"]],
- "pet-home":[["ASPCA: Scratching Behavior in Cats","https://www.aspca.org/pet-care/general-pet-care/scratching-behavior-cats","offering varied, stable scratching surfaces where cats already want to scratch"]]
+var GUIDE_SOURCES={
+ "best-food-storage-containers":["FDA: Are You Storing Food Safely?","https://www.fda.gov/consumers/consumer-updates/are-you-storing-food-safely","keep the fridge at or below 40°F and the freezer at 0°F, and store refrigerated food in covered containers"],
+ "glass-vs-plastic-food-storage":["FDA: Are You Storing Food Safely?","https://www.fda.gov/consumers/consumer-updates/are-you-storing-food-safely","covered containers and a fridge at or below 40°F matter more than container material alone"],
+ "pantry":["FDA: How to Cut Food Waste and Maintain Food Safety","https://www.fda.gov/files/food/published/How-to-Cut-Food-Waste-and-Maintain-Food-Safety.pdf","storage times in the FDA chart are quality guidance, and freezing at 0°F keeps food safe longer"],
+ "best-fridge-bins-and-cabinet-organizers":["FDA: Are You Storing Food Safely?","https://www.fda.gov/consumers/consumer-updates/are-you-storing-food-safely","covered containers, a fridge at or below 40°F, and keeping non-perishables away from cleaning chemicals"],
+ "best-cleaning-supplies-under-30":["EPA: Identifying Greener Cleaning Products","https://www.epa.gov/greenerproducts/identifying-greener-cleaning-products","Safer Choice certification, vague green claims, and pump sprays over aerosols"],
+ "best-all-purpose-cleaners-counters-appliances":["EPA: Volatile Organic Compounds' Impact on Indoor Air Quality","https://www.epa.gov/indoor-air-quality-iaq/volatile-organic-compounds-impact-indoor-air-quality","cleansers can emit VOCs in use and storage, so ventilate and follow label directions"],
+ "best-bathroom-cleaners-soap-scum":["CDC: Mold Clean Up Guidelines","https://www.cdc.gov/mold-health/about/clean-up.html","never mix bleach with ammonia or other cleansers, and ventilate while cleaning"],
+ "best-laundry-stain-and-washer-care-helpers":["ENERGY STAR: Low- to No-Cost Tips for Saving Energy at Home","https://www.energystar.gov/products/recent_program_updates/low-no-cost-tips","washing in cold water and full loads, since heating water is most of a washer's energy use"],
+ "best-smart-light-bulbs-for-cozy-rooms":["U.S. DOE: Consumer Guide to Energy-Efficient Lighting","https://www.energy.gov/sites/default/files/2021-08/ES-EE%20Lighting_080921.pdf","buy brightness in lumens, and remember lower Kelvin looks warmer while higher Kelvin looks cooler"],
+ "best-cozy-lamps-under-50":["U.S. DOE: Consumer Guide to Energy-Efficient Lighting","https://www.energy.gov/sites/default/files/2021-08/ES-EE%20Lighting_080921.pdf","lumens for brightness and Kelvin for warm versus cool appearance"],
+ "best-led-strip-lights":["U.S. DOE: Consumer Guide to Energy-Efficient Lighting","https://www.energy.gov/sites/default/files/2021-08/ES-EE%20Lighting_080921.pdf","LED efficiency, lumens and Kelvin when comparing strip output"],
+ "candle-warmer-vs-traditional-candle":["NFPA: Candle Safety Tips","https://content.nfpa.org/-/media/Project/Storefront/Catalog/Files/Safety-tip-sheets/CandleSafetyTips.pdf","keep candles at least 1 foot from anything that can burn and never leave them unattended"],
+ "best-home-fragrance-diffusers-reed-diffusers-and-candles":["NFPA: Candle Safety Tips","https://content.nfpa.org/-/media/Project/Storefront/Catalog/Files/Safety-tip-sheets/CandleSafetyTips.pdf","the 1-foot clearance rule and flameless options for bedrooms"],
+ "best-office-chairs":["OSHA: Computer Workstations — Positions","https://www.osha.gov/etools/computer-workstations/positions","supported feet and back, elbows around 90–120 degrees, and changing position through the day"],
+ "hon-vs-bestoffice-chair":["OSHA: Computer Workstations — Checklists: Evaluation","https://www.osha.gov/etools/computer-workstations/checklists/evaluation","lumbar support, adjustable armrests, feet flat or on a footrest, and a five-leg base"],
+ "best-ergonomic-desk-accessories":["OSHA: Computer Workstations — Positions","https://www.osha.gov/etools/computer-workstations/positions","neutral posture with supported feet, back and straight wrists"],
+ "standing-desk-vs-regular-desk":["OSHA: Computer Workstations — Positions","https://www.osha.gov/etools/computer-workstations/positions","changing position frequently rather than staying in one posture all day"],
+ "best-shower-comfort-seniors":["CDC STEADI: Check for Safety — A Home Fall Prevention Checklist","https://www.cdc.gov/steadi/pdf/STEADI-Brochure-CheckForSafety-508.pdf","non-slip tub/shower surfaces and grab bars inside the tub and next to the toilet"],
+ "best-home-helpers-for-seniors":["CDC: Preventing Falls and Hip Fractures","https://www.cdc.gov/falls/prevention/index.html","grab bars, brighter light and removing trip hazards at home"],
+ "reading-nook-seniors":["CDC STEADI: What You Can Do To Prevent Falls","https://www.cdc.gov/steadi/pdf/STEADI-Brochure-WhatYouCanDo-508.pdf","older adults need brighter light to see well, including on the bed-to-bathroom path"],
+ "best-cat-scratchers-that-save-furniture":["ASPCA: Scratching Behavior in Cats","https://www.aspca.org/pet-care/general-pet-care/scratching-behavior-cats","offer varied, stable scratching surfaces, including a tall upright post near where the cat sleeps"],
+ "best-litter-boxes-for-small-apartments":["ASPCA: Litter Box Problems","https://www.aspca.org/pet-care/cat-care/common-cat-behavior-issues/litter-box-problems","one box per cat plus one extra, 1–2 inches of litter, and easy access"],
+ "best-pet-water-fountains":["ASPCA: Cat Nutrition Tips","https://www.aspca.org/pet-care/cat-care/cat-nutrition-tips","fresh, clean water available at all times and bowls cleaned daily — we cite this for hygiene, not for fountain health claims"],
+ "best-raised-planter-herb-garden":["USDA Plant Hardiness Zone Map","https://planthardiness.ars.usda.gov/","which perennial plants are most likely to thrive at your location by ZIP code"],
+ "best-watering-timers-small-garden":["EPA WaterSense: Watering Can Be Efficient","https://www.epa.gov/sites/default/files/2017-03/documents/ws-watering-can-be-efficient.pdf","overwatering causes shallow roots and disease, and morning or evening watering loses less to evaporation"],
+ "best-garden-hose-reel-setup":["EPA WaterSense: Watering Can Be Efficient","https://www.epa.gov/sites/default/files/2017-03/documents/ws-watering-can-be-efficient.pdf","mulch, native plants and efficient watering reduce how much hose time a garden needs"]
 };
 function sentence(x){x=String(x||"").trim();return x?(/[.!?]$/.test(x)?x:x+"."):""}
 function lowerFirst(x){x=String(x||"");return x?x.charAt(0).toLowerCase()+x.slice(1):x}
+function hashStr(x){var h=0;for(var i=0;i<x.length;i++)h=(h*31+x.charCodeAt(i))>>>0;return h}
 function pickWhy(p,i,g,t10){
  var d=p.d||[];var structured=String(d[0]||"").indexOf("|")>-1;
  var feats=structured?String(d[0]).split("|").filter(Boolean):d.slice(0,3);
- var lead=i===0?"It takes first place for "+t10[1]+" because its strengths line up with the job most readers described: "+lowerFirst(sentence(g.forWho))
-   :"At #"+(i+1)+", it is the better answer for "+lowerFirst(sentence(structured?(d[2]||p.best):p.best));
- var detail=feats.length?["The details that matter here are ","In practical terms: ","The useful specifics are ","What separates it in use: ","Look for "][i%5]+feats.slice(0,3).join(", ").toLowerCase()+".":"";
- var fit=structured&&d[3]?"Choose a different pick if "+lowerFirst(sentence(d[3])):"Weigh the downside first: "+lowerFirst(sentence(p.con));
- var careText=structured?d[4]:d[d.length-1];
- var care=careText?["Day to day: ","Living with it: ","Upkeep note: ","Routine check: ","After the first week: "][i%5]+lowerFirst(sentence(careText)):"";
- return sentence(p.blurb)+" "+lead+" "+detail+" "+fit+" "+care;
+ var h=hashStr(g.id+p.name)%4;
+ var lead;
+ if(i===0)lead=["It leads this short list because it fits the stated job without asking you to work around it: ","First place here is about fit for the situation in the verdict: ","We put it first for "+t10[1]+" because ","Of the options that survived our cut, this is the one we would start with: "][h]+lowerFirst(sentence(g.forWho));
+ else lead=["It earns its place for a different home than #1 — namely ","Consider it instead when this sounds like you: ","Its case is narrower and clearer: ","It is not a consolation prize; it suits "][h]+lowerFirst(sentence(structured?(d[2]||p.best):p.best));
+ var detail=feats.length?["What to check on the listing: ","The specifics behind that: ","In use, the relevant details are ","Look closely at "][(h+i)%4]+feats.slice(0,3).join("; ")+".":"";
+ var skip=structured&&d[3]?sentence(d[3]):"";
+ var fit=skip?["Skip it if this applies: ","It is the wrong buy when ","Pass on it if "][(h+1)%3]+lowerFirst(skip):"Weigh its downside before ordering: "+lowerFirst(sentence(p.con));
+ var careText=structured?d[4]:"";
+ var care=careText?["Upkeep: ","Living with it: ","Care note: ","Routine: "][(h+2)%4]+lowerFirst(sentence(careText)):"";
+ return sentence(p.blurb)+" "+lead+" "+detail+" "+fit+(care?" "+care:"");
 }
 function sourceBox(g){
- var src=(CAT_SOURCES[g.cat]||[])[0];if(!src)return "";
- return '<aside class="spec-box" style="margin:22px 0"><p><b>Research note:</b> For the safety and fit criteria in this guide we also checked <a href="'+src[1]+'" target="_blank" rel="noopener">'+src[0]+'</a>, which covers '+src[2]+'.</p></aside>';
+ var src=GUIDE_SOURCES[g.id];if(!src)return "";
+ return '<aside class="spec-box" style="margin:22px 0"><p><b>Source for the safety/fit criteria above:</b> <a href="'+src[1]+'" target="_blank" rel="noopener">'+src[0]+'</a> — '+src[2]+'.</p></aside>';
 }
 function renderGuide(g){
   var t10=TOP10[g.id]||[g.title,"this topic",productsIn(g.cat).slice(0,10).map(function(p){return PRODUCTS.indexOf(p)+1})];
@@ -276,8 +298,8 @@ function renderGuide(g){
       +'<a class="btn ghost" href="product/'+p.slug+'/">Read our full '+p.name+' review →</a></div>'
       +'</div></article>';
   }).join("");
-  var top5=ranked.slice(0,5).map(function(p,i){
-    return '<tr><td data-label="Rank">#'+(i+1)+'</td><td data-label="Product"><a href="product/'+p.slug+'/">'+p.name+'</a></td><td data-label="Best for">'+p.best+'</td><td data-label="Key strength">'+p.pros[0]+'</td><td data-label="Price"><a href="'+p.url+'" target="_blank" data-amazon rel="sponsored nofollow noopener">Check price on Amazon</a></td></tr>';
+  var top5=ranked.slice(0,Math.min(5,ranked.length)).map(function(p,i){
+    return '<tr><td data-label="Rank">#'+(i+1)+'</td><td data-label="Product"><a href="product/'+p.slug+'/">'+p.name+'</a></td><td data-label="Best for">'+p.best+'</td><td data-label="Key strength">'+p.pros[0]+'</td><td data-label="Price"><a href="'+p.url+'" target="_blank" data-amazon rel="sponsored nofollow noopener" aria-label="Check price on Amazon for '+p.name+'">Check price on Amazon</a></td></tr>';
   }).join("");
   var vsRows=isVs?g.compare.map(function(r){
     return '<tr><td data-label="Option">'+r[0]+'</td><td data-label="Best for">'+r[1]+'</td><td data-label="Footprint">'+r[2]+'</td><td data-label="Price">'+r[3]+'</td><td data-label="Our take">'+r[4]+'</td></tr>';
@@ -288,16 +310,16 @@ function renderGuide(g){
     '<nav class="crumb"><a href="./">Home</a><span>›</span><a href="categories/">Categories</a><span>›</span><a href="'+catUrl(catById[g.cat])+'">'+catName[g.cat]+'</a><span>›</span><span>Guide</span></nav>'
     +'<section style="padding-top:20px"><div class="featured">'
     +'<div class="featured-top"><img src="'+g.img+'" alt="'+g.alt+'"><div class="featured-txt">'
-    +'<span class="kicker">★ '+catName[g.cat]+' · Buying guide with Top 10 picks</span><h1>'+g.title+'</h1>'
+    +'<span class="kicker">★ '+catName[g.cat]+' · Buying guide · '+ranked.length+' relevant pick'+(ranked.length===1?'':'s')+'</span><h1>'+g.title+'</h1>'
     +'<p class="byline">By <a href="author/"><b>Havhome Editorial Team</b></a> · Last updated '+g.updated+' · '+g.mins+' min read</p>'
     +'<div class="verdict"><b>Quick verdict</b><span>'+g.verdict+' <b>Best overall:</b> <a href="product/'+topPick.slug+'/" style="color:inherit;text-decoration:underline">'+topPick.name+'</a> ('+topPick.best.toLowerCase()+').</span></div>'
     +'<div class="fornot"><div><b>✓ Get this if…</b><span>'+g.forWho+'</span></div><div><b>✕ Skip if…</b><span>'+g.skip+'</span></div></div>'
     +'<div style="display:flex;gap:10px;flex-wrap:wrap"><a class="btn" href="'+topPick.url+'" target="_blank" data-amazon rel="sponsored nofollow noopener" aria-label="Check price on Amazon for '+topPick.name+'">Check price on Amazon ↗</a>'
-    +'<button class="btn ghost" type="button" id="guideSave" style="color:#f0c987;border-color:#f0c987">'+(saved[g.id]?"♥ Saved":"♡ Save guide")+'</button></div>'
+    +'<button class="btn ghost" type="button" id="guideSave" aria-pressed="'+(!!saved[g.id])+'" style="color:#f0c987;border-color:#f0c987">'+(saved[g.id]?"♥ Saved":"♡ Save guide")+'</button><a class="btn ghost" target="_blank" rel="noopener" style="color:#f0c987;border-color:#f0c987" href="https://www.pinterest.com/pin/create/button/?url='+encodeURIComponent('https://www.havhome.com/guide/'+g.id+'/')+'&media='+encodeURIComponent('https://www.havhome.com/'+g.img)+'&description='+encodeURIComponent(g.title+' — Havhome')+'">Save to Pinterest</a></div>'
     +'</div></div>'
     +'<div class="featured-body">'
     +'<div class="prose"><p style="font-size:1.08rem">'+g.intro+'</p>'
-    +'<p>We ranked these ten for '+t10[1]+' by asking three questions: does it fit the space, will it survive the routine, and what will annoy you after a month? The shortlist starts with <b>'+topPick.name+'</b>; the alternatives below win when your room, budget or habits differ. Prices are checked live on Amazon because listings change.</p>'+sourceBox(g)+'</div>'
+    +'<p>'+["We kept this list short on purpose: only picks that genuinely fit ","No filler here — every pick below is actually for ","A short list beats a padded one, so these are the picks that fit ","We cut anything off-topic; what remains is for "][hashStr(g.id)%4]+t10[1]+'. The list starts with <b>'+topPick.name+'</b>; lower picks win when your room, body, pet or routine differs. We research specifications and owner-feedback patterns and do not claim hands-on testing we have not done (<a href="how/">how we choose</a>). Prices are not printed here because listings change — check the current price and variant on Amazon.</p>'+sourceBox(g)+'</div>'
     +'<div class="quick-verdict"><img src="'+topPick.img+'" alt="'+topPick.name+' — '+topPick.best.toLowerCase()+'" loading="lazy" decoding="async">'
     +'<div><span class="kicker">Best overall pick</span><h3><a href="product/'+topPick.slug+'/">'+topPick.name+'</a></h3>'
     +'<p>'+topPick.blurb+' '+topPick.pros[0]+'.</p>'
@@ -307,10 +329,10 @@ function renderGuide(g){
     +'<button type="button" data-to="g-top10">'+t10[0]+'</button>'
     +'<button type="button" data-to="g-buying">How to choose: buying guide</button>'
     +'<button type="button" data-to="g-compare">Comparison table</button>'
-    +'<button type="button" data-to="g-faq">FAQ: questions readers ask</button>'
+    +'<button type="button" data-to="g-faq">FAQ: common questions</button>'
     +'<button type="button" data-to="g-final">Final verdict</button></div>'
     +'<h2 id="g-top10">'+t10[0]+'</h2>'
-    +'<div class="prose"><p>Ranked for '+t10[1]+'. Open a full review for fit and care details, or check the current Amazon variant and live price from its card.</p></div>'
+    +'<div class="prose"><p>Ranked for '+t10[1]+'. Each card states who it suits, who should skip it, and its honest downside.</p></div>'
     +'<div class="rank-list">'+rankHtml+'</div>'
     +'<h2 id="g-buying">How to choose: buying guide &amp; what to look for</h2>'
     +'<div class="prose"><p>For '+t10[1]+', start with the constraint you cannot change — room size, strength, pet, rental rules or cleaning tolerance — then compare features. In this guide the recurring decision points are:</p></div>'
@@ -319,10 +341,10 @@ function renderGuide(g){
     +'<div class="pc"><div class="good"><h4>✓ What works</h4><ul>'+g.pros.map(function(x){return "<li>"+x+"</li>"}).join("")+'</ul></div>'
     +'<div class="bad"><h4>✕ Common mistakes &amp; downsides</h4><ul>'+g.cons.map(function(x){return "<li>"+x+"</li>"}).join("")+'</ul></div></div>'
     +'<div class="prose"><p><b>Decision shortcut:</b> '+g.forWho+' If that sounds like you, begin with '+topPick.name+'. If '+(ranked[1]?ranked[1].best.toLowerCase():'a narrower use case')+' matters more, compare #2 before buying. <b>Skip this whole category for now if:</b> '+g.skip+'</p></div>'
-    +'<h2 id="g-compare">Comparison table: top 5 picks at a glance</h2>'
+    +'<h2 id="g-compare">Comparison table: picks at a glance</h2>'
     +'<table class="compare"><thead><tr><th>Rank</th><th>Product</th><th>Best for</th><th>Key strength</th><th>Price</th></tr></thead><tbody>'+top5+'</tbody></table>'
     +(isVs?'<h3>Head-to-head: how the options compare</h3><table class="compare"><thead><tr><th>Option</th><th>Best for</th><th>Footprint</th><th>Price</th><th>Our take</th></tr></thead><tbody>'+vsRows+'</tbody></table>':"")
-    +'<h2 id="g-faq">FAQ: questions readers ask</h2><div class="faq">'+faqs+'</div>'
+    +'<h2 id="g-faq">FAQ: common questions</h2><div class="faq">'+faqs+'</div>'
     +'<div class="big-cta" style="margin:28px 0 8px"><div><span class="kicker">Shop separately</span><h2>Want more product picks?</h2><p>Browse the full range of '+PRODUCTS.length+' picks in the Products section.</p></div><a class="btn" href="products/">Browse all products →</a></div>'
     +'<div class="final-verdict" id="g-final"><p><b>Final verdict</b>'+g.verdict+' For '+t10[1]+', buy '+topPick.name+' first unless the labeled trade-off in a lower-ranked pick matches your home better.</p><a class="btn" href="'+topPick.url+'" target="_blank" data-amazon rel="sponsored nofollow noopener" aria-label="Check price on Amazon for '+topPick.name+'">Check price on Amazon ↗</a></div>'
     +'</div></div></section>'
@@ -333,7 +355,7 @@ function renderGuide(g){
   fillGuides(document.getElementById("relatedGuides"),related);
   document.getElementById("guideSave").onclick=function(){
     saved[g.id]=!saved[g.id];
-    this.textContent=saved[g.id]?"♥ Saved":"♡ Save guide";
+    this.textContent=saved[g.id]?"♥ Saved":"♡ Save guide";this.setAttribute("aria-pressed",!!saved[g.id]);
     updateSavedUI(g.id);
   };
   document.querySelectorAll("[data-to]").forEach(function(b){
@@ -406,7 +428,7 @@ var aboutMapEl=document.getElementById("aboutMap");
 if(aboutMapEl)aboutMapEl.innerHTML=
   '<div><h3>Categories</h3>'+CATS.map(function(c){return '<a href="'+catUrl(c)+'">'+c.name+'</a>'}).join("")+'</div>'
   +'<div><h3>Guides</h3><a href="guides/">All guides</a><a href="products/">All products</a><a href="guide/entryway/">Guide of the week</a><a href="saved/">Saved guides</a></div>'
-  +'<div><h3>Legal &amp; trust</h3><a href="about/">About us</a><a href="author/">Author</a><a href="contact/">Contact</a><a href="how/">How we test / Editorial policy</a><a href="disclosure/">Affiliate disclosure</a><a href="privacy/">Privacy policy</a><a href="terms/">Terms of use</a><a href="cookies/">Cookie policy</a><a href="newsletter/">Newsletter</a></div>';
+  +'<div><h3>Legal &amp; trust</h3><a href="about/">About us</a><a href="author/">Author</a><a href="contact/">Contact</a><a href="how/">How we choose / Editorial policy</a><a href="disclosure/">Affiliate disclosure</a><a href="privacy/">Privacy policy</a><a href="terms/">Terms of use</a><a href="cookies/">Cookie policy</a><a href="newsletter/">Newsletter</a></div>';
 
 }
 /* search forms */
@@ -473,7 +495,7 @@ bindFormSubmit("contactForm","contactNote",{
 bindFormSubmit("newsForm","newsNote",{
   sending:"Joining…",
   sendingNote:"Adding you to the list…",
-  success:"✓ You're on the list — welcome to the Sunday Havhome letter!"
+  success:"✓ You're on the list — welcome to the Havhome letter!"
 });
 
 /* burger */
@@ -486,7 +508,7 @@ burger.onclick=function(){
 };
 
 /* router — every section is its own page, clean URLs via the History API */
-var TITLES={home:"Havhome | Honest Home Product Reviews & Buying Guides",categories:"Home Categories: Kitchen, Organization, Decor & More | Havhome",guides:"Home Buying Guides & Best-Of Roundups (2026) | Havhome",products:"Home Product Reviews: 288 Honest Picks Compared | Havhome",pinterest:"Pinterest Pins — Havhome",how:"How Havhome Chooses & Reviews Products | Editorial Policy",about:"About Havhome: Honest Home Reviews, Verdict First",saved:"Saved Guides — Havhome",newsletter:"Havhome Newsletter: One Cozy Home Find a Week",disclosure:"Affiliate Disclosure | Havhome",privacy:"Privacy Policy | Havhome",terms:"Terms of Use | Havhome",cookies:"Cookie Policy | Havhome",contact:"Contact Havhome — Questions & Corrections",author:"Havhome Editorial Team — Author & Editorial Method",notfound:"Page Not Found — Havhome"};
+var TITLES={home:"Havhome | Honest Home Product Reviews & Buying Guides",categories:"Home Categories: Kitchen, Organization, Decor & More | Havhome",guides:"Home Buying Guides & Best-Of Roundups (2026) | Havhome",products:"Home Product Reviews: 288 Honest Picks Compared | Havhome",pinterest:"Pinterest Pins — Havhome",how:"How Havhome Chooses & Reviews Products | Editorial Policy",about:"About Havhome: Honest Home Reviews, Verdict First",saved:"Saved Guides — Havhome",newsletter:"Havhome Letter: Occasional Cozy Home Finds",disclosure:"Affiliate Disclosure | Havhome",privacy:"Privacy Policy | Havhome",terms:"Terms of Use | Havhome",cookies:"Cookie Policy | Havhome",contact:"Contact Havhome — Questions & Corrections",author:"Havhome Editorial Team — Author & Editorial Method",notfound:"Page Not Found — Havhome"};
 var ALIASES={"privacy-policy":"privacy","terms-of-use":"terms","terms-and-conditions":"terms","cookie-policy":"cookies","affiliate-disclosure":"disclosure","about-us":"about","contact-us":"contact","how-we-test":"how","editorial-policy":"how","editorial":"how"};
 function showPage(id,title,navKey,catId){
   document.querySelectorAll(".page").forEach(function(p){p.classList.toggle("active",p.id==="page-"+id)});
@@ -509,7 +531,7 @@ function canonicalPath(path){
   return BASE+(p?p+"/":"");
 }
 var SITE="https://www.havhome.com/";
-var DESCS={home:"Havhome: honest home product reviews and buying guides — kitchen, organization, decor, cleaning, garden, desk, senior comfort and pet home. Verdict first.",categories:"Eight home categories to browse: kitchen, organization, cozy decor and lighting, cleaning, garden and patio, desk and office, senior comfort and pet home.",guides:"115 home buying guides for 2026: kitchen, organization, decor, cleaning, garden, desk, senior comfort and pet home — Top 10 picks, pros and cons.",products:"288 home product reviews compared honestly: kitchen, organization, lighting, cleaning, garden, desk, senior comfort and pet picks — pros, cons, verdicts.",pinterest:"Havhome Pinterest pins: cozy home ideas, organization, kitchen finds and pet home picks.",how:"How Havhome chooses and reviews home products: our research methodology, honest pros and cons, who each pick suits, and why rankings are never paid for.",about:"About Havhome: honest, verdict-first home product reviews — cozy finds for kitchen, organization, decor, cleaning, garden, desk, seniors and pets.",saved:"Your saved Havhome guides.",newsletter:"Join the Havhome newsletter for one cozy, useful home find each week — a pick, a skip and a five-minute reset. No spam, unsubscribe anytime.",disclosure:"Havhome affiliate disclosure: our current non-affiliate status and how future commissions would not change rankings.",privacy:"Havhome privacy policy: what data havhome.com collects, how cookies and analytics are used, how information is shared, and your rights and choices.",terms:"Havhome terms of use: how havhome.com works, retailer links and purchases on Amazon, accuracy of reviews, and acceptable use of the site.",cookies:"Havhome cookie policy: the cookies havhome.com uses, retailer cookies, and how to control or delete cookies in your browser.",contact:"Contact Havhome at hello@havhome.com with questions, corrections or product suggestions — we read every message and fix mistakes openly.",author:"Meet the Havhome Editorial Team: how we research home products, decide rankings, handle corrections and state downsides honestly.",notfound:"This Havhome page could not be found. Browse our guides and product picks instead."};
+var DESCS={home:"Havhome: honest home product reviews and buying guides — kitchen, organization, decor, cleaning, garden, desk, senior comfort and pet home. Verdict first.",categories:"Eight home categories to browse: kitchen, organization, cozy decor and lighting, cleaning, garden and patio, desk and office, senior comfort and pet home.",guides:"104 home buying guides for 2026: kitchen, organization, decor, cleaning, garden, desk, senior comfort and pet home — short pick lists, pros and cons.",products:"288 home product reviews compared honestly: kitchen, organization, lighting, cleaning, garden, desk, senior comfort and pet picks — pros, cons, verdicts.",pinterest:"Havhome Pinterest pins: cozy home ideas, organization, kitchen finds and pet home picks.",how:"How Havhome chooses and reviews home products: our research methodology, honest pros and cons, who each pick suits, and why rankings are never paid for.",about:"About Havhome: honest, verdict-first home product reviews — cozy finds for kitchen, organization, decor, cleaning, garden, desk, seniors and pets.",saved:"Your saved Havhome guides.",newsletter:"Join the Havhome letter for occasional cozy, useful home finds — a pick, a skip and a five-minute reset. No spam.",disclosure:"Havhome affiliate disclosure: our current non-affiliate status and how future commissions would not change rankings.",privacy:"Havhome privacy policy: what data havhome.com collects, how cookies and analytics are used, how information is shared, and your rights and choices.",terms:"Havhome terms of use: how havhome.com works, retailer links and purchases on Amazon, accuracy of reviews, and acceptable use of the site.",cookies:"Havhome cookie policy: the cookies havhome.com uses, retailer cookies, and how to control or delete cookies in your browser.",contact:"Contact Havhome at hello@havhome.com with questions, corrections or product suggestions — we read every message and fix mistakes openly.",author:"Meet the Havhome Editorial Team: how we research home products, decide rankings, handle corrections and state downsides honestly.",notfound:"This Havhome page could not be found. Browse our guides and product picks instead."};
 function truncDesc(d){d=String(d||DESCS.home).replace(/\s+/g," ").trim();if(d.length>155)d=d.slice(0,152).replace(/\s+\S*$/,"")+"…";return d}
 function setTag(sel,attr,val){var el=document.querySelector(sel);if(el&&val)el.setAttribute(attr,val)}
 function crumb(items){return {"@type":"BreadcrumbList","itemListElement":items.map(function(it,i){return {"@type":"ListItem","position":i+1,"name":it[0],"item":SITE+it[1]}})}}
@@ -532,7 +554,7 @@ function seoGuideTitle(g){
 function seoGuideDesc(g){
   var o=GUIDE_SEO[g.id]; if(o&&o.desc)return o.desc;
   var d=g.text.replace(/\s+$/,"");
-  var suffixes=[" See the Top 10 picks, honest pros and cons, a comparison table and FAQ — updated for 2026."," Top 10 picks, pros and cons, comparison table and FAQ inside."," Top 10 picks with honest pros and cons inside."," Top 10 picks and honest cons inside."];
+  var suffixes=[" See the short pick list, honest pros and cons, a comparison table and FAQ — updated for 2026."," Short pick list, pros and cons, comparison table and FAQ inside."," Short pick list with honest pros and cons inside."," Short pick list and honest cons inside."];
   for(var i=0;i<suffixes.length;i++){if((d+suffixes[i]).length<=155)return d+suffixes[i]}
   return d;
 }
@@ -557,7 +579,7 @@ function guideFaqList(g){
   var topPick=ranked[0]||productsIn(g.cat)[0];
   var list=g.faq.slice();
   list.push(["Who is this guide for — and who should skip it?","Get this if: "+g.forWho+" Skip if: "+g.skip]);
-  if(topPick)list.push(["What is the best overall pick for "+t10[1]+"?","Our top-ranked pick is the "+topPick.name+" ("+topPick.best.toLowerCase()+"). "+topPick.blurb+" Compare it with the labeled alternatives if your space or routine differs."]);
+  if(topPick)list.push(["What is the best overall pick for "+t10[1]+"?","Our top-ranked pick is the "+topPick.name+" ("+topPick.best.toLowerCase()+"). "+topPick.blurb+" Compare it with the other labeled picks if your space or routine differs."]);
   if(topPick)list.push(["What should I confirm before ordering the "+topPick.name+"?","Confirm the current variant, dimensions and contents on Amazon, then weigh its stated downside: "+topPick.con.replace(/\.$/,"")+"."]);
   return list;
 }
@@ -586,7 +608,7 @@ function guideSchema(g){
   var art={"@type":"Article","headline":g.title,"description":truncDesc(seoGuideDesc(g)),"image":SITE+g.img,"url":url,"inLanguage":"en-US","author":{"@type":"Organization","name":"Havhome Editorial Team","url":SITE+"author/"},"publisher":{"@id":SITE+"#organization"},"mainEntityOfPage":url,"articleSection":cat?cat.name:"Guides"};
   var m=/^([A-Za-z]+) (\d{4})$/.exec(g.updated||"");
   var months={January:"01",February:"02",March:"03",April:"04",May:"05",June:"06",July:"07",August:"08",September:"09",October:"10",November:"11",December:"12"};
-  if(m&&months[m[1]])art.dateModified=m[2]+"-"+months[m[1]];
+  art.datePublished="2026-12-25";art.dateModified="2026-12-26";
   var graph=[art,crumb([["Home",""],["All Guides","guides/"]].concat(cat?[[cat.name,catUrl(cat)]]:[]).concat([[g.title,"guide/"+g.id+"/"]]))];
   var t10=TOP10[g.id];
   if(t10)graph.push(itemListSchema(t10[0],t10[2].map(function(n){return PRODUCTS[n-1]}).filter(function(p){return !!p}).map(function(p){return [p.name,"product/"+p.slug+"/"]})));
@@ -606,7 +628,7 @@ function productSchema(p){
   var url=SITE+"product/"+p.slug+"/", d=p.d||[];
   var graph=[{"@type":"ItemPage","name":p.name,"url":url,"description":truncDesc(seoProductDesc(p)),"image":SITE+p.img,"inLanguage":"en-US","isPartOf":{"@id":SITE+"#website"}},
     crumb([["Home",""],["All Products","products/"],[catName[p.cat]||"Products",catById[p.cat]?catUrl(catById[p.cat]):"products/"],[p.name,"product/"+p.slug+"/"]])];
-  if(d[5]&&d[6])graph.push(faqSchema([[d[5],d[6]],["Where can I check the current price of the "+p.name+"?","Prices on Amazon change often, so we never print a static price here. Use the “Check price on Amazon” button on this page for the live price and availability."],["Who is the "+p.name+" best for?",p.best+". "+(d[2]||"")+" Skip it if: "+(d[3]||"")]]));
+  if(d[5]&&d[6])graph.push(faqSchema([[d[5],d[6]],["Where can I check the current price of the "+p.name+"?","Prices on Amazon change often, so we never print a static price here. Use the “Check price on Amazon” button on this page for the current price and availability."],["Who is the "+p.name+" best for?",p.best+". "+(d[2]||"")+" Skip it if: "+(d[3]||"")]]));
   return graph;
 }
 function listingSchema(head){
@@ -620,6 +642,8 @@ function listingSchema(head){
 }
 
 function route(path){
+  if(window.__havRouteInit&&window.gtag&&location.pathname!==window.__havLastPath){gtag('event','page_view',{page_path:location.pathname,page_title:document.title});}
+  window.__havRouteInit=true;window.__havLastPath=location.pathname;
   if(typeof HAVHOME_DATA_READY!=="undefined"&&!HAVHOME_DATA_READY){loadHavhomeData(function(){renderAll();route(path)});return;}
   /* Legacy hash pasted after load: swap it for the clean path, no reload. */
   if(location.hash.indexOf("#/")===0){
@@ -720,7 +744,7 @@ document.addEventListener("click",function(e){
   if(moreBtn&&typeof HAVHOME_DATA_READY!=="undefined"&&!HAVHOME_DATA_READY){loadHavhomeData(function(){renderAll();route(location.pathname)});return;}
   var a=t&&t.closest?t.closest("a[href]"):null;
   if(!a)return;
-  if(a.hasAttribute("data-amazon")){window.dataLayer=window.dataLayer||[];window.dataLayer.push({event:"amazon_click",link_url:a.href,page_path:location.pathname});return;}
+  if(a.hasAttribute("data-amazon")){window.dataLayer=window.dataLayer||[];window.dataLayer.push({event:"amazon_click",link_url:a.href,page_path:location.pathname});if(window.gtag)gtag('event','amazon_click',{link_url:a.href,page_path:location.pathname});return;}
   if(a.protocol!=="http:"&&a.protocol!=="https:")return; /* mailto: etc. */
   if(a.host!==location.host)return; /* external link */
   if(a.target==="_blank")return;
@@ -748,5 +772,6 @@ function initHavhomeData(){
   GUIDES.forEach(function(g){guideById[g.id]=g;g.img="assets/blog/"+g.id+".webp";if(GUIDE_ALT[g.id])g.alt=GUIDE_ALT[g.id]});
   buildGuideFilters();buildCatNav();
 }
+(function(){var bar=document.getElementById('consentBar');if(!bar)return;var choice=null;try{choice=localStorage.getItem('havhome-consent')}catch(e){}if(!choice)bar.hidden=false;function set(v){try{localStorage.setItem('havhome-consent',v)}catch(e){}bar.hidden=true;if(window.gtag){gtag('consent','update',{analytics_storage:v==='granted'?'granted':'denied'});if(v==='granted')gtag('event','page_view',{page_path:location.pathname,page_title:document.title});}}var y=document.getElementById('consentYes'),n=document.getElementById('consentNo');if(y)y.onclick=function(){set('granted')};if(n)n.onclick=function(){set('denied')};})();
 if(HAVHOME_DATA_READY){initHavhomeData();renderAll();updateSavedUI();route(location.pathname);}
 else{var sc0=document.getElementById("savedCount");if(sc0)sc0.textContent=Object.keys(saved).filter(function(k){return saved[k]}).length;}

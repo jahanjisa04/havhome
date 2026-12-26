@@ -35,3 +35,27 @@
 
 /editorial-team         /author/        301
 /editorial-team/        /author/        301
+
+# Merged duplicate guides 2026-12-26 (cannibalization fix)
+/guide/gadgets /guide/best-small-kitchen-tools/ 301
+/guide/gadgets/ /guide/best-small-kitchen-tools/ 301
+/guide/lamp /guide/best-cozy-lamps-under-50/ 301
+/guide/lamp/ /guide/best-cozy-lamps-under-50/ 301
+/guide/desksetup /guide/work-from-home-upgrades/ 301
+/guide/desksetup/ /guide/work-from-home-upgrades/ 301
+/guide/closet-reset /guide/best-closet-organizers-small-closets/ 301
+/guide/closet-reset/ /guide/best-closet-organizers-small-closets/ 301
+/guide/momgift /guide/best-comfort-gifts-for-mom/ 301
+/guide/momgift/ /guide/best-comfort-gifts-for-mom/ 301
+/guide/herb-balcony /guide/best-raised-planter-herb-garden/ 301
+/guide/herb-balcony/ /guide/best-raised-planter-herb-garden/ 301
+/guide/solar-garden-lights /guide/best-solar-garden-lights/ 301
+/guide/solar-garden-lights/ /guide/best-solar-garden-lights/ 301
+/guide/pet-hair /guide/best-pet-hair-removers/ 301
+/guide/pet-hair/ /guide/best-pet-hair-removers/ 301
+/guide/airtight-containers /guide/best-food-storage-containers/ 301
+/guide/airtight-containers/ /guide/best-food-storage-containers/ 301
+/guide/best-pet-hair-removers-for-furniture /guide/best-pet-hair-removers/ 301
+/guide/best-pet-hair-removers-for-furniture/ /guide/best-pet-hair-removers/ 301
+/guide/cozy-bedroom /guide/best-bedroom-decor-upgrades/ 301
+/guide/cozy-bedroom/ /guide/best-bedroom-decor-upgrades/ 301
