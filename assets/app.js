@@ -321,7 +321,7 @@ function renderGuide(g){
     +'<table class="compare"><thead><tr><th>Rank</th><th>Product</th><th>Best for</th><th>Key strength</th><th>Price</th></tr></thead><tbody>'+top5+'</tbody></table>'
     +(isVs?'<h3>Head-to-head: how the options compare</h3><table class="compare"><thead><tr><th>Option</th><th>Best for</th><th>Footprint</th><th>Price</th><th>Our take</th></tr></thead><tbody>'+vsRows+'</tbody></table>':"")
     +'<h2 id="g-faq">FAQ: questions readers ask</h2><div class="faq">'+faqs+'</div>'
-    +'<div class="big-cta" style="margin:28px 0 8px"><div><span class="kicker">Shop separately</span><h2>Want more product picks?</h2><p>Compare the full range of '+PRODUCTS.length+' picks lives in the Products section.</p></div><a class="btn" href="products/">Browse all products →</a></div>'
+    +'<div class="big-cta" style="margin:28px 0 8px"><div><span class="kicker">Shop separately</span><h2>Want more product picks?</h2><p>Browse the full range of '+PRODUCTS.length+' picks in the Products section.</p></div><a class="btn" href="products/">Browse all products →</a></div>'
     +'<div class="final-verdict" id="g-final"><p><b>Final verdict</b>'+g.verdict+' For '+t10[1]+', buy '+topPick.name+' first unless the labeled trade-off in a lower-ranked pick matches your home better.</p><a class="btn" href="'+topPick.url+'" target="_blank" data-amazon rel="sponsored nofollow noopener" aria-label="Check price on Amazon for '+topPick.name+'">Check price on Amazon ↗</a></div>'
     +'</div></div></section>'
     +'<div class="prevnext"><a href="guide/'+prev.id+'/"><span>← Previous guide</span><b>'+prev.title+'</b></a>'
@@ -556,7 +556,7 @@ function guideFaqList(g){
   var list=g.faq.slice();
   list.push(["Who is this guide for — and who should skip it?","Get this if: "+g.forWho+" Skip if: "+g.skip]);
   if(topPick)list.push(["What is the best overall pick for "+t10[1]+"?","Our top-ranked pick is the "+topPick.name+" ("+topPick.best.toLowerCase()+"). "+topPick.blurb+" Compare it with the labeled alternatives if your space or routine differs."]);
-  if(topPick)list.push(["What should I confirm before ordering the "+topPick.name+"?","Confirm the current variant, dimensions and contents on Amazon, then weigh its stated downside: "+topPick.con+"."]);
+  if(topPick)list.push(["What should I confirm before ordering the "+topPick.name+"?","Confirm the current variant, dimensions and contents on Amazon, then weigh its stated downside: "+topPick.con.replace(/\.$/,"")+"."]);
   return list;
 }
 
@@ -741,7 +741,7 @@ function loadHavhomeData(cb){
 }
 function initHavhomeData(){
   if(window.__HAVHOME_DATA_INIT__)return;window.__HAVHOME_DATA_INIT__=true;
-  PRODUCTS.forEach(function(p,i){p.d=DETAILS[i];p.url=AMAZON_LINKS[i];p.slug=slugify(p.name);productBySlug[p.slug]=p;});
+  PRODUCTS.forEach(function(p,i){if(Array.isArray(p.con))p.con=p.con.join("; ");p.d=DETAILS[i];p.url=AMAZON_LINKS[i];p.slug=slugify(p.name);productBySlug[p.slug]=p;});
   CATS.forEach(function(c){catName[c.id]=c.name;catById[c.id]=c});
   GUIDES.forEach(function(g){guideById[g.id]=g;g.img="assets/blog/"+g.id+".webp";if(GUIDE_ALT[g.id])g.alt=GUIDE_ALT[g.id]});
   buildGuideFilters();buildCatNav();
