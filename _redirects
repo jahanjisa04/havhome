@@ -32,3 +32,6 @@
 /picks/                 /products/     301
 /category/pet-home      /pet-home/     301
 /category/pet-home/     /pet-home/     301
+
+/editorial-team         /author/        301
+/editorial-team/        /author/        301
