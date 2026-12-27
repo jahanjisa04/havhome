@@ -29,6 +29,9 @@ h1,h2,h3{font-family:Lora,Georgia,serif;line-height:1.15;margin:0}
 .byline b{color:var(--ink);font-weight:600}
 .byline .author-thumb{width:32px;height:32px;flex:0 0 32px;border-radius:50%;object-fit:cover}
 .byline .byline-meta{opacity:.85}
+.affiliate-disclosure{font-size:.88rem;line-height:1.55;color:var(--muted);margin:10px 0 0}
+.affiliate-disclosure a{color:inherit;font-weight:700;text-decoration:underline;text-underline-offset:3px}
+.featured-txt .affiliate-disclosure{color:#cfdcd2;margin-top:12px}
 
 .author-hero{display:flex;gap:24px;align-items:center;flex-wrap:wrap;padding:28px 0 8px}
 .author-hero img{width:120px;height:120px;border-radius:50%;object-fit:cover;flex:0 0 120px}
