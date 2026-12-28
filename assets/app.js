@@ -21,11 +21,12 @@ function productCard(p,rank){
 function fillProducts(el,list){if(!el)return;el.innerHTML="";list.forEach(function(p){el.appendChild(productCard(p,productsIn(p.cat).indexOf(p)+1))})}
 function productSection(catId,heading,intro){
   return '<section><div class="sec-head"><div><span class="kicker">Amazon picks · '+catName[catId]+'</span><h2>'+heading+'</h2><p>'+intro+'</p></div></div>'
+    +'<p class="affiliate-disclosure"><b>Affiliate disclosure:</b> As an Amazon Associate I earn from qualifying purchases. Amazon links may earn Havhome a commission at no extra cost to you. <a href="/disclosure/">Learn more</a>.</p>'
     +'<div class="prod-grid" data-prod-grid="'+catId+'"></div></section>';
 }
 function mountProductGrids(root){
   (root||document).querySelectorAll("[data-prod-grid]").forEach(function(el){
-    fillProducts(el,productsIn(el.dataset.prodGrid));Array.prototype.forEach.call(el.children,function(x,i){x.style.display=i<12?"":"none"});
+    fillProducts(el,productsIn(el.dataset.prodGrid).slice(0,12));
   });
 }
 var toastTimer=null;
@@ -51,7 +52,7 @@ function guideCard(g){
     +'<span class="tag">'+catName[g.cat]+'</span>'
     +'<button class="save'+(saved[g.id]?" on":"")+'" type="button" data-save="'+g.id+'" aria-pressed="'+(!!saved[g.id])+'" aria-label="Save guide: '+g.title+'">'+(saved[g.id]?"♥":"♡")+'</button></div>'
     +'<div class="card-body"><h3><a href="/guide/'+g.id+'/">'+g.title+'</a></h3><p>'+g.text+'</p>'
-    +'<span class="byline"><img class="author-thumb" src="/assets/author-jahan-ali-160.webp" alt="Jahan Ali" width="28" height="28" loading="lazy" decoding="async"><a href="/author/"><b>Jahan Ali</a></b> <span class="byline-meta">· '+g.updated+' · '+g.mins+' min read</span></span>'
+    +'<span class="byline"><img class="author-thumb" src="/assets/author-jahan-ali-160.webp" alt="" width="28" height="28" loading="lazy" decoding="async"><a href="/author/"><b>Jahan Ali</a></b> <span class="byline-meta">· '+g.updated+' · '+g.mins+' min read</span></span>'
     +'<div class="row"><a class="btn" href="/guide/'+g.id+'/" aria-label="Read the verdict: '+g.title+'">Read the verdict</a></div></div>';
   el.querySelector(".save").onclick=function(){
     saved[g.id]=!saved[g.id];
@@ -113,7 +114,7 @@ if(!filtersEl)return;filtersEl.innerHTML="";
 var guideLimit=24;function renderGuidesPage(){
   var box=document.getElementById("allGuides"); if(!box)return;
   var list=(guideFilter==="all"?GUIDES.slice():guidesIn(guideFilter).slice()).reverse();
-  fillGuides(box,list);Array.prototype.forEach.call(box.children,function(el,i){el.style.display=i<guideLimit?"":"none"});
+  fillGuides(box,list.slice(0,guideLimit));
   var more=document.getElementById("guidesMore"); if(more){more.style.display=list.length>guideLimit?"":"none";more.textContent="Load more guides ("+Math.min(guideLimit,list.length)+" of "+list.length+" shown)";more.onclick=function(){guideLimit+=24;renderGuidesPage()};}
   var empty=document.getElementById("guidesEmpty");
   if(empty)empty.style.display=list.length?"none":"block";
@@ -131,12 +132,26 @@ function renderAll(){
 
 /* individual product page — one page per product */
 function renderProduct(p){
-  var d=p.d||[];
+  var d=p.d||[]; var structured=String(d[0]||"").indexOf("|")>-1;
+  var pe=(typeof PRODUCT_ENRICH!=="undefined")?PRODUCT_ENRICH[String(PRODUCTS.indexOf(p)+1)]:null;
+  var featList=structured?String(d[0]).split("|"):d.filter(Boolean);
+  var specLine=structured?d[1]:"Confirm exact dimensions, contents and variant on the Amazon listing";
+  var getIf=structured?d[2]:(p.best+". "+p.blurb);
+  var skipIf=structured?d[3]:p.con;
+  var careLine=structured?d[4]:((pe&&pe.careTip)||"Follow the manufacturer care instructions for this product.");
+  var faqQ=structured?d[5]:("Who is the "+p.name+" best for?");
+  var faqA=structured?d[6]:(p.best+". "+p.blurb+" Skip it if: "+p.con);
   var rank=productsIn(p.cat).indexOf(p)+1;
   var idx=PRODUCTS.indexOf(p);
   var prev=PRODUCTS[(idx-1+PRODUCTS.length)%PRODUCTS.length];
   var next=PRODUCTS[(idx+1)%PRODUCTS.length];
-  var related=productsIn(p.cat).filter(function(x){return x!==p});
+  var myGuides=(typeof TOP10!=="undefined")?GUIDES.filter(function(g){var t=TOP10[g.id];return t&&t[2].indexOf(idx+1)!==-1}):[];
+  var mateScore={}; myGuides.forEach(function(g){TOP10[g.id][2].forEach(function(n){if(n!==idx+1)mateScore[n]=(mateScore[n]||0)+1})});
+  var related=PRODUCTS.filter(function(x){return x!==p}).map(function(x){
+    var xi=PRODUCTS.indexOf(x)+1; var score=(mateScore[xi]||0)*10+(x.cat===p.cat?3:0);
+    return {p:x,score:score};
+  }).filter(function(o){return o.score>0}).sort(function(a,b){return b.score-a.score}).map(function(o){return o.p});
+  var alternatives=related.slice(0,3);
   var others=CATS.filter(function(x){return x.id!==p.cat});
   document.getElementById("productContent").innerHTML=
     '<nav class="crumb"><a href="/">Home</a><span>›</span><a href="/categories/">Categories</a><span>›</span><a href="/'+catUrl(catById[p.cat])+'">'+catName[p.cat]+'</a><span>›</span><span>Product review</span></nav>'
@@ -148,34 +163,36 @@ function renderProduct(p){
     +'<h1>'+p.name+'</h1>'
     +'<p class="lede">'+p.blurb+'</p>'
     +'<div class="product-meta"><span>'+p.best+'</span><a href="/'+catUrl(catById[p.cat])+'">More '+catName[p.cat]+' picks →</a><span>Updated December 2026</span></div>'
-    +'<p class="byline"><img class="author-thumb" src="/assets/author-jahan-ali-160.webp" alt="Jahan Ali" width="28" height="28" loading="lazy" decoding="async"><a href="/author/"><b>Jahan Ali</b></a> <span class="byline-meta">· Pros and cons, always</span></p>'
+    +'<p class="byline"><img class="author-thumb" src="/assets/author-jahan-ali-160.webp" alt="" width="28" height="28" loading="lazy" decoding="async"><a href="/author/"><b>Jahan Ali</b></a> <span class="byline-meta">· Pros and cons, always</span></p>'
     +'<p class="affiliate-disclosure"><b>Affiliate disclosure:</b> As an Amazon Associate I earn from qualifying purchases. Amazon links on this page may earn Havhome a commission at no extra cost to you. <a href="/disclosure/">Learn more</a>.</p>'
     +'<div class="verdict-box"><b>Our verdict</b><p>'+p.best+' — '+p.pros[0].charAt(0).toLowerCase()+p.pros[0].slice(1)+'.</p></div>'
     +'<div class="product-cta"><a class="btn" href="'+p.url+'" target="_blank" data-amazon rel="sponsored nofollow noopener" aria-label="Check price on Amazon for '+p.name+'">Check price on Amazon ↗</a>'
     +'<a class="btn ghost" href="/products/">All products</a></div>'
+    +'<p class="note" style="margin-top:8px">Price, shipping and availability change on Amazon — verify the current variant there before ordering.</p>'
     +'</div></div>'
     +'<section><div class="sec-head"><div><span class="kicker">Honest take</span><h2>'+p.name+': what we love — and what we don\'t</h2></div></div>'
     +'<div class="pc"><div class="good"><h4>✓ What we love</h4><ul>'+p.pros.map(function(x){return "<li>"+x+"</li>"}).join("")+'</ul></div>'
     +'<div class="bad"><h4>✕ Honest downside</h4><ul><li>'+p.con+'</li></ul></div></div></section>'
     +'<section><div class="sec-head"><div><span class="kicker">Details</span><h2>Features &amp; specs</h2></div></div>'
-    +'<ul class="feature-list">'+d[0].split("|").map(function(x){return "<li>"+x+"</li>"}).join("")+'</ul>'
-    +'<div class="spec-box" style="margin-top:16px"><p><b>Type &amp; specs:</b> '+d[1]+'. Exact dimensions and contents vary by listing variant, so confirm them on Amazon before ordering.</p></div></section>'
+    +'<ul class="feature-list">'+featList.map(function(x){return "<li>"+x+"</li>"}).join("")+'</ul>'
+    +'<div class="spec-box" style="margin-top:16px"><p><b>Type &amp; specs:</b> '+specLine+'. Exact dimensions and contents vary by listing variant, so confirm them on Amazon before ordering.</p></div></section>'
     +'<section><div class="sec-head"><div><span class="kicker">Fit check</span><h2>Who should buy it — and who should skip it</h2></div></div>'
-    +'<div class="fornot" style="margin:0"><div style="background:var(--sage2)"><b style="color:var(--ink)">✓ Get this if…</b><span style="color:var(--muted)">'+d[2]+'</span></div>'
-    +'<div style="background:var(--sage2)"><b style="color:var(--ink)">✕ Skip if…</b><span style="color:var(--muted)">'+d[3]+'</span></div></div></section>'
+    +'<div class="fornot" style="margin:0"><div style="background:var(--sage2)"><b style="color:var(--ink)">✓ Get this if…</b><span style="color:var(--muted)">'+getIf+'</span></div>'
+    +'<div style="background:var(--sage2)"><b style="color:var(--ink)">✕ Skip if…</b><span style="color:var(--muted)">'+skipIf+'</span></div></div></section>'
     +'<section><div class="sec-head"><div><span class="kicker">Day to day</span><h2>How to use &amp; care for it</h2></div></div>'
-    +'<div class="prose"><p style="font-size:1.05rem">'+d[4]+'</p></div></section>'
+    +'<div class="prose"><p style="font-size:1.05rem">'+careLine+'</p></div></section>'
     +enrichProductHtml(p)
     +'<section><div class="sec-head"><div><span class="kicker">Common questions</span><h2>'+p.name+' FAQ</h2></div></div>'
-    +'<div class="faq"><details open><summary>'+d[5]+'</summary><p>'+d[6]+'</p></details>'
+    +'<div class="faq"><details open><summary>'+faqQ+'</summary><p>'+faqA+'</p></details>'
     +(function(){var e=(typeof PRODUCT_ENRICH!=="undefined")?PRODUCT_ENRICH[String(idx+1)]:null;return e&&e.faqExtra?'<details><summary>'+e.faqExtra[0]+'</summary><p>'+e.faqExtra[1]+'</p></details>':''})()
     +'<details><summary>Where can I check the current price?</summary><p>Prices on Amazon change often, so we never print a static price here. Use the “Check price on Amazon” button above for the current price and availability.</p></details>'
     +'</div>'
     +'<div class="final-verdict"><p><b>Final verdict</b>'+p.best+'. '+p.blurb+'</p><a class="btn" href="'+p.url+'" target="_blank" data-amazon rel="sponsored nofollow noopener" aria-label="Check price on Amazon for '+p.name+'">Check price on Amazon ↗</a></div></section>'
+    +(alternatives.length?'<section><div class="sec-head"><div><span class="kicker">Compare first</span><h2>Alternatives worth comparing</h2></div></div><table class="compare"><thead><tr><th>Product</th><th>Best for</th><th>Drawback</th><th>Review</th></tr></thead><tbody>'+alternatives.map(function(a){return '<tr><td data-label="Product"><a href="/product/'+a.slug+'/">'+a.name+'</a></td><td data-label="Best for">'+a.best+'</td><td data-label="Drawback">'+a.con+'</td><td data-label="Review"><a href="/product/'+a.slug+'/">Read review →</a></td></tr>'}).join("")+'</tbody></table></section>':"")
     +'<div class="prevnext"><a href="/product/'+prev.slug+'/"><span>← Previous product</span><b>'+prev.name+'</b></a>'
     +'<a class="next" href="/product/'+next.slug+'/"><span>Next product →</span><b>'+next.name+'</b></a></div>'
     +'<section><div class="sec-head"><div><span class="kicker">Same corner of the home</span><h2>More '+catName[p.cat]+' picks</h2><p>Each one has its own review page, just like this.</p></div><a class="btn ghost" href="/'+catUrl(catById[p.cat])+'">Open the category →</a></div>'
-    +'<div class="prod-grid" id="relatedProducts"></div></section>'
+    +'<p class="affiliate-disclosure"><b>Affiliate disclosure:</b> As an Amazon Associate I earn from qualifying purchases. Amazon links may earn Havhome a commission at no extra cost to you. <a href="/disclosure/">Learn more</a>.</p><div class="prod-grid" id="relatedProducts"></div></section>'
     +(function(){var gi=(typeof TOP10!=="undefined")?GUIDES.filter(function(g){var t=TOP10[g.id];return t&&t[2].indexOf(idx+1)!==-1}):[];return gi.length?'<section><div class="sec-head"><div><span class="kicker">In our guides</span><h2>Featured in these Havhome guides</h2><p>See how the '+p.name+' ranks against the alternatives.</p></div></div><div class="other-cats">'+gi.map(function(g){return '<a href="/guide/'+g.id+'/">'+g.title+'</a>'}).join("")+'</div></section>':""})()
     +'<section><div class="sec-head"><div><span class="kicker">Keep browsing</span><h2>Other home categories</h2></div><a class="btn ghost" href="/products/">All product reviews →</a></div>'
     +'<div class="other-cats">'+others.map(function(o){return '<a href="/'+catUrl(o)+'">'+o.name+'</a>'}).join("")+'</div></section>';
@@ -197,13 +214,14 @@ function renderProductsPage(){
     filtersEl.appendChild(b);
   });
   var plist=productFilter==="all"?PRODUCTS:productsIn(productFilter);
-  fillProducts(document.getElementById("allProducts"),plist);Array.prototype.forEach.call(document.getElementById("allProducts").children,function(el,i){el.style.display=i<productLimit?"":"none"});
+  fillProducts(document.getElementById("allProducts"),plist.slice(0,productLimit));
   var pmore=document.getElementById("productsMore"); if(pmore){pmore.style.display=plist.length>productLimit?"":"none";pmore.textContent="Load more products ("+Math.min(productLimit,plist.length)+" of "+plist.length+" shown)";pmore.onclick=function(){productLimit+=24;renderProductsPage()};}
 }
 
 /* category page */
 function renderCategory(c){
   var list=guidesIn(c.id);
+  var startGuide=list.slice().sort(function(a,b){var ta=TOP10[a.id]?TOP10[a.id][2].length:0,tb=TOP10[b.id]?TOP10[b.id][2].length:0;return tb-ta})[0];
   var others=CATS.filter(function(x){return x.id!==c.id});
   document.getElementById("categoryContent").innerHTML=
     '<nav class="crumb"><a href="/">Home</a><span>›</span><a href="/categories/">Categories</a><span>›</span><span>'+c.name+'</span></nav>'
@@ -211,13 +229,13 @@ function renderCategory(c){
     +'<span class="kicker">Category · '+c.desc+'</span><h1>'+c.name+'</h1><p>'+c.long+'</p>'
     +'<p class="cat-tip">★ '+c.tip+'</p>'
     +'<div class="meta"><span>'+list.length+' guide'+(list.length===1?"":"s")+'</span><span>'+productsIn(c.id).length+' product picks</span><span>Only relevant picks — no filler</span><span>Pros &amp; cons always</span></div>'
-    +'<div class="cat-links">'+(list.length?'<a href="/guide/'+list[0].id+'/">Start here: '+list[0].title+' →</a>':"")+'<a href="/products/">Browse all product reviews</a><a href="/categories/">All home categories</a></div>'
+    +'<div class="cat-links">'+(list.length?'<a href="/guide/'+startGuide.id+'/">Start here: '+startGuide.title+' →</a>':"")+'<a href="/products/">Browse all product reviews</a><a href="/categories/">All home categories</a></div>'
     +'</div><img src="/'+c.img+'\" alt="'+c.alt+'"></div>'
     +'<div class="big-cta" style="margin-top:22px"><div><span class="kicker">Start here</span><h2>'+c.tip+'</h2><p>New to '+c.name.toLowerCase()+'? Begin with the guide below, then browse the rest.</p></div>'
-    +(list.length?'<a class="btn" href="/guide/'+list[0].id+'/">Open the first guide →</a>':"")+'</div>'
+    +(list.length?'<a class="btn" href="/guide/'+startGuide.id+'/">Open the first guide →</a>':"")+'</div>'
     +'<section><div class="sec-head"><div><span class="kicker">Blog posts · '+c.name+'</span><h2>'+c.name+' guides &amp; buying advice</h2><p>Blog posts only — each opens on its own page with a short, relevant pick list, buying guide, comparison table and FAQ.</p></div><a class="btn ghost" href="/guides/">All guides →</a></div>'
     +'<div class="guide-grid" id="catGuides"></div></section>'
-    +productSection(c.id,"Top "+c.name+" picks on Amazon","Products only in this section — "+productsIn(c.id).length+" popular, well-reviewed picks for this corner of the home, each with its own review page and a live-price link to Amazon.")
+    +productSection(c.id,"Top "+c.name+" picks on Amazon","Products only in this section — "+productsIn(c.id).length+" picks for this corner of the home, each with its own review page and a live-price link to Amazon.")
     +((typeof CAT_SEO!=="undefined"&&CAT_SEO[c.id]&&CAT_SEO[c.id].faq)?'<section><div class="sec-head"><div><span class="kicker">Common questions</span><h2>'+c.name+' FAQ</h2></div></div><div class="faq">'+CAT_SEO[c.id].faq.map(function(f){return '<details><summary>'+f[0]+'</summary><p>'+f[1]+'</p></details>'}).join("")+'</div></section>':"")
     +'<section><div class="sec-head"><div><span class="kicker">Keep browsing</span><h2>Other home categories</h2></div><a class="btn ghost" href="/categories/">All categories →</a></div>'
     +'<div class="other-cats">'+others.map(function(o){return '<a href="/'+catUrl(o)+'">'+o.name+'</a>'}).join("")+'</div></section>';
@@ -278,13 +296,13 @@ var GUIDE_ENRICH={},PRODUCT_ENRICH={};
 /* apply rewrites */
 GUIDES.forEach(function(g){var e=GUIDE_ENRICH[g.id];if(e){if(e.intro)g.intro=e.intro;if(e.verdict)g.verdict=e.verdict;}});
 /* enrich helpers */
-function enrichGuideHtml(g){var e=GUIDE_ENRICH[g.id];if(!e)return "";var h="";
- if(e.answerFirst)h+='<div class="verdict-box" style="margin:18px 0"><b>The short answer</b><p>'+e.answerFirst+'</p></div>';
+function enrichGuideHtml(g,part){var e=GUIDE_ENRICH[g.id];if(!e)return "";var h="";
+ if(part==="answer"){return e.answerFirst?'<div class="verdict-box" style="margin:18px 0"><b>The short answer</b><p>'+e.answerFirst+'</p></div>':""}
+ if(part==="cluster"){if(e.cluster&&e.cluster.length){var links=e.cluster.map(function(id){var x=GUIDES.filter(function(y){return y.id===id})[0];return x?'<a href="/guide/'+x.id+'/">'+x.title+'</a>':""}).filter(Boolean);if(links.length)h+='<h3>Keep going in this topic</h3><div class="other-cats">'+links.join("")+'</div>';}return h}
  if(e.criteria&&e.criteria.length)h+='<h3>What actually matters when you choose</h3><ul class="inside-list">'+e.criteria.map(function(x){return "<li>"+x+"</li>"}).join("")+'</ul>';
  if(e.mistakes&&e.mistakes.length)h+='<h3>Mistakes that waste money here</h3><ul class="inside-list">'+e.mistakes.map(function(x){return "<li>"+x+"</li>"}).join("")+'</ul>';
  if(e.steps&&e.steps.length)h+='<h3>Set it up in the right order</h3><ol class="inside-list">'+e.steps.map(function(x){return "<li>"+x+"</li>"}).join("")+'</ol>';
  if(e.source&&e.source[1])h+='<aside class="spec-box" style="margin:22px 0"><p><b>Research source:</b> <a href="'+e.source[1]+'" target="_blank" rel="noopener">'+e.source[0]+'</a> — '+e.source[2]+'.</p></aside>';
- if(e.cluster&&e.cluster.length){var links=e.cluster.map(function(id){var x=GUIDES.filter(function(y){return y.id===id})[0];return x?'<a href="/guide/'+x.id+'/">'+x.title+'</a>':""}).filter(Boolean);if(links.length)h+='<h3>Keep going in this topic</h3><div class="other-cats">'+links.join("")+'</div>';}
  return h;}
 function enrichProductHtml(p){var e=PRODUCT_ENRICH[String(PRODUCTS.indexOf(p)+1)];if(!e)return "";var h='<section><div class="sec-head"><div><span class="kicker">Before you order</span><h2>Check this first — and the honest trade-off</h2></div></div>';
  if(e.checkBeforeBuy)h+='<div class="spec-box"><p><b>Check before you buy:</b> '+e.checkBeforeBuy+'</p></div>';
@@ -303,26 +321,38 @@ function renderGuide(g){
   var idx=GUIDES.indexOf(g);
   var prev=GUIDES[(idx-1+GUIDES.length)%GUIDES.length];
   var next=GUIDES[(idx+1)%GUIDES.length];
-  var related=guidesIn(g.cat).filter(function(x){return x.id!==g.id});
-  GUIDES.forEach(function(x){if(related.length<3&&x.id!==g.id&&related.indexOf(x)===-1)related.push(x)});
-  related=related.slice(0,3);
+  var stopW={best:1,for:1,the:1,and:1,with:1,your:1,home:1,guide:1,picks:1,that:1,this:1,from:1,into:1,small:1};
+  var gTok={}; g.title.toLowerCase().split(/[^a-z0-9]+/).forEach(function(w){if(w.length>2&&!stopW[w])gTok[w]=1});
+  var gPicks={}; ranked.forEach(function(p){gPicks[p.slug]=1});
+  var related=GUIDES.filter(function(x){return x.id!==g.id&&x.id!==prev.id&&x.id!==next.id}).map(function(x){
+    var score=(x.cat===g.cat?3:0);
+    x.title.toLowerCase().split(/[^a-z0-9]+/).forEach(function(w){if(gTok[w])score+=2});
+    var xt=TOP10[x.id]; if(xt)xt[2].forEach(function(n){var pp=PRODUCTS[n-1];if(pp&&gPicks[pp.slug])score+=4});
+    return {g:x,score:score};
+  }).sort(function(a,b){return b.score-a.score}).slice(0,3).map(function(o){return o.g});
   var isVs=/\bvs\b/i.test(g.title);
   var whyText=function(p,i){return pickWhy(p,i,g,t10)};
   var rankHtml=ranked.map(function(p,i){
     var label=(i===0?"★ Best overall · ":"")+p.best;
+    var dd=p.d||[]; var structured=String(dd[0]||"").indexOf("|")>-1;
+    var pe=(typeof PRODUCT_ENRICH!=="undefined")?PRODUCT_ENRICH[String(PRODUCTS.indexOf(p)+1)]:null;
+    var chooseIf=structured?(dd[2]||p.best):p.best; var skipIf=structured?(dd[3]||p.con):p.con;
+    var checkFirst=(pe&&pe.checkBeforeBuy)||(structured?dd[1]:"");
     return '<article class="rank-item"><div class="rank-media"><span class="rank-num">#'+(i+1)+'</span>'
       +'<img src="/'+p.img+'\" alt="'+p.name+' — '+p.best.toLowerCase()+'" loading="lazy" decoding="async"></div>'
       +'<div><span class="rank-best">'+label+'</span>'
       +'<h3>'+(i+1)+'. <a href="/product/'+p.slug+'/">'+p.name+'</a></h3>'
       +'<p>'+whyText(p,i)+'</p>'
+      +'<div class="fornot" style="margin:12px 0"><div style="background:var(--sage2)"><b style="color:var(--ink)">✓ Choose this if…</b><span style="color:var(--muted)">'+chooseIf+'</span></div><div style="background:var(--sage2)"><b style="color:var(--ink)">✕ Skip this if…</b><span style="color:var(--muted)">'+skipIf+'</span></div></div>'
+      +(checkFirst?'<p class="prose" style="margin:8px 0"><b>Check before buying:</b> '+checkFirst+'. Confirm the exact variant, dimensions and contents on Amazon.</p>':"")
       +'<div class="rank-pc"><div><b style="color:var(--good)">✓ Pros</b><ul>'+p.pros.map(function(x){return "<li>"+x+"</li>"}).join("")+'</ul></div>'
       +'<div><b style="color:var(--bad)">✕ Honest con</b><ul><li>'+p.con+'</li></ul></div></div>'
       +'<div class="rank-cta"><a class="btn" href="'+p.url+'" target="_blank" data-amazon rel="sponsored nofollow noopener" aria-label="Check price on Amazon for '+p.name+'">Check price on Amazon ↗</a>'
       +'<a class="btn ghost" href="/product/'+p.slug+'/">Read our full '+p.name+' review →</a></div>'
       +'</div></article>';
   }).join("");
-  var top5=ranked.slice(0,Math.min(5,ranked.length)).map(function(p,i){
-    return '<tr><td data-label="Rank">#'+(i+1)+'</td><td data-label="Product"><a href="/product/'+p.slug+'/">'+p.name+'</a></td><td data-label="Best for">'+p.best+'</td><td data-label="Key strength">'+p.pros[0]+'</td><td data-label="Price"><a href="'+p.url+'" target="_blank" data-amazon rel="sponsored nofollow noopener" aria-label="Check price on Amazon for '+p.name+'">Check price on Amazon</a></td></tr>';
+  var top5=ranked.map(function(p,i){
+    return '<tr><td data-label="Rank">#'+(i+1)+'</td><td data-label="Product"><a href="/product/'+p.slug+'/">'+p.name+'</a></td><td data-label="Best for">'+p.best+'</td><td data-label="Key strength">'+p.pros[0]+'</td><td data-label="Drawback">'+p.con+'</td><td data-label="Price"><a href="'+p.url+'" target="_blank" data-amazon rel="sponsored nofollow noopener" aria-label="Check price on Amazon for '+p.name+'">Check price on Amazon</a></td></tr>';
   }).join("");
   var vsRows=isVs?g.compare.map(function(r){
     return '<tr><td data-label="Option">'+r[0]+'</td><td data-label="Best for">'+r[1]+'</td><td data-label="Footprint">'+r[2]+'</td><td data-label="Price">'+r[3]+'</td><td data-label="Our take">'+r[4]+'</td></tr>';
@@ -334,7 +364,7 @@ function renderGuide(g){
     +'<section style="padding-top:20px"><div class="featured">'
     +'<div class="featured-top"><img src="/'+g.img+'\" alt="'+g.alt+'"><div class="featured-txt">'
     +'<span class="kicker">★ '+catName[g.cat]+' · Buying guide · '+ranked.length+' relevant pick'+(ranked.length===1?'':'s')+'</span><h1>'+g.title+'</h1>'
-    +'<p class="byline"><img class="author-thumb" src="/assets/author-jahan-ali-160.webp" alt="Jahan Ali" width="28" height="28" loading="lazy" decoding="async"><a href="/author/"><b>Jahan Ali</b></a> <span class="byline-meta">· '+g.updated+' · '+g.mins+' min read</span></p>'
+    +'<p class="byline"><img class="author-thumb" src="/assets/author-jahan-ali-160.webp" alt="" width="28" height="28" loading="lazy" decoding="async"><a href="/author/"><b>Jahan Ali</b></a> <span class="byline-meta">· '+g.updated+' · '+g.mins+' min read</span></p>'
     +'<p class="affiliate-disclosure"><b>Affiliate disclosure:</b> As an Amazon Associate I earn from qualifying purchases. Amazon links on this page may earn Havhome a commission at no extra cost to you. <a href="/disclosure/">Learn more</a>.</p>'
     +'<div class="verdict"><b>Quick verdict</b><span>'+g.verdict+' <b>Best overall:</b> <a href="/product/'+topPick.slug+'/" style="color:inherit;text-decoration:underline">'+topPick.name+'</a> ('+topPick.best.toLowerCase()+').</span></div>'
     +'<div class="fornot"><div><b>✓ Get this if…</b><span>'+g.forWho+'</span></div><div><b>✕ Skip if…</b><span>'+g.skip+'</span></div></div>'
@@ -343,12 +373,15 @@ function renderGuide(g){
     +'</div></div>'
     +'<div class="featured-body">'
     +'<div class="prose"><p style="font-size:1.08rem">'+g.intro+'</p>'
-    +'<p>'+["We kept this list short on purpose: only picks that genuinely fit ","No filler here — every pick below is actually for ","A short list beats a padded one, so these are the picks that fit ","We cut anything off-topic; what remains is for "][hashStr(g.id)%4]+t10[1]+'. The list starts with <b>'+topPick.name+'</b>; lower picks win when your room, body, pet or routine differs. We research specifications and owner-feedback patterns and do not claim hands-on testing we have not done (<a href="/how/">how we choose</a>). Prices are not printed here because listings change — check the current price and variant on Amazon.</p>'+sourceBox(g)+'</div>'
+    +'<p>'+["We kept this list short on purpose: only picks that genuinely fit ","No filler here — every pick below is actually for ","A short list beats a padded one, so these are the picks that fit ","We cut anything off-topic; what remains is for "][hashStr(g.id)%4]+t10[1]+'. The list starts with <b>'+topPick.name+'</b>; lower picks win when your room, body, pet or routine differs. We research specifications and owner-feedback patterns and do not claim hands-on testing we have not done (<a href="/how/">how we choose</a>). Prices are not printed here because listings change — check the current price and variant on Amazon.</p>'+sourceBox(g)+enrichGuideHtml(g,"answer")+'</div>'
     +'<div class="quick-verdict"><img src="/'+topPick.img+'\" alt="'+topPick.name+' — '+topPick.best.toLowerCase()+'" loading="lazy" decoding="async">'
     +'<div><span class="kicker">Best overall pick</span><h3><a href="/product/'+topPick.slug+'/">'+topPick.name+'</a></h3>'
     +'<p>'+topPick.blurb+' '+topPick.pros[0]+'.</p>'
     +'<div class="rank-cta"><a class="btn small" href="'+topPick.url+'" target="_blank" data-amazon rel="sponsored nofollow noopener" aria-label="Check price on Amazon for '+topPick.name+'">Check price on Amazon ↗</a>'
     +'<a class="btn ghost small" href="/product/'+topPick.slug+'/">Read the full review →</a></div></div></div>'
+    +'<h2 id="g-compare">Comparison table: picks at a glance</h2>'
+    +'<table class="compare"><thead><tr><th>Rank</th><th>Product</th><th>Best for</th><th>Key strength</th><th>Drawback</th><th>Price</th></tr></thead><tbody>'+top5+'</tbody></table>'
+    +(isVs?'<h3>Head-to-head: how the options compare</h3><table class="compare"><thead><tr><th>Option</th><th>Best for</th><th>Footprint</th><th>Price</th><th>Our take</th></tr></thead><tbody>'+vsRows+'</tbody></table>':"")
     +'<div class="toc"><b>In this guide</b>'
     +'<button type="button" data-to="g-top10">'+t10[0]+'</button>'
     +'<button type="button" data-to="g-buying">How to choose: buying guide</button>'
@@ -366,12 +399,10 @@ function renderGuide(g){
     +'<div class="bad"><h4>✕ Common mistakes &amp; downsides</h4><ul>'+g.cons.map(function(x){return "<li>"+x+"</li>"}).join("")+'</ul></div></div>'
     +'<div class="prose"><p><b>Decision shortcut:</b> '+g.forWho+' If that sounds like you, begin with '+topPick.name+'. If '+(ranked[1]?ranked[1].best.toLowerCase():'a narrower use case')+' matters more, compare #2 before buying. <b>Skip this whole category for now if:</b> '+g.skip+'</p></div>'
     +enrichGuideHtml(g)
-    +'<h2 id="g-compare">Comparison table: picks at a glance</h2>'
-    +'<table class="compare"><thead><tr><th>Rank</th><th>Product</th><th>Best for</th><th>Key strength</th><th>Price</th></tr></thead><tbody>'+top5+'</tbody></table>'
-    +(isVs?'<h3>Head-to-head: how the options compare</h3><table class="compare"><thead><tr><th>Option</th><th>Best for</th><th>Footprint</th><th>Price</th><th>Our take</th></tr></thead><tbody>'+vsRows+'</tbody></table>':"")
+    +enrichGuideHtml(g,"cluster")
     +'<h2 id="g-faq">FAQ: common questions</h2><div class="faq">'+faqs+'</div>'
     +'<div class="big-cta" style="margin:28px 0 8px"><div><span class="kicker">Shop separately</span><h2>Want more product picks?</h2><p>Browse the full range of '+PRODUCTS.length+' picks in the Products section.</p></div><a class="btn" href="/products/">Browse all products →</a></div>'
-    +'<div class="final-verdict" id="g-final"><p><b>Final verdict</b>'+g.verdict+' For '+t10[1]+', buy '+topPick.name+' first unless the labeled trade-off in a lower-ranked pick matches your home better.</p><a class="btn" href="'+topPick.url+'" target="_blank" data-amazon rel="sponsored nofollow noopener" aria-label="Check price on Amazon for '+topPick.name+'">Check price on Amazon ↗</a></div>'
+    +'<div class="final-verdict" id="g-final"><p><b>Final verdict</b>'+g.verdict+' For '+t10[1]+', buy '+topPick.name+' first'+(ranked[1]?'; choose '+ranked[1].name+' instead when '+ranked[1].best.toLowerCase()+' matters more':'')+(ranked[2]?'; and '+ranked[2].name+' when '+ranked[2].best.toLowerCase()+' is your priority':'')+'.</p><a class="btn" href="'+topPick.url+'" target="_blank" data-amazon rel="sponsored nofollow noopener" aria-label="Check price on Amazon for '+topPick.name+'">Check price on Amazon ↗</a></div>'
     +'</div></div></section>'
     +'<div class="prevnext"><a href="/guide/'+prev.id+'/"><span>← Previous guide</span><b>'+prev.title+'</b></a>'
     +'<a class="next" href="/guide/'+next.id+'/"><span>Next guide →</span><b>'+next.title+'</b></a></div>'
@@ -533,7 +564,7 @@ burger.onclick=function(){
 };
 
 /* router — every section is its own page, clean URLs via the History API */
-var TITLES={home:"Havhome | Honest Home Product Reviews & Buying Guides",categories:"Home Categories: Kitchen, Organization, Decor & More | Havhome",guides:"Home Buying Guides & Best-Of Roundups (2026) | Havhome",products:"Home Product Reviews: 288 Honest Picks Compared | Havhome",pinterest:"Pinterest Pins — Havhome",how:"How Havhome Chooses & Reviews Products | Editorial Policy",about:"About Havhome: Honest Home Reviews, Verdict First",saved:"Saved Guides — Havhome",newsletter:"Havhome Letter: Occasional Cozy Home Finds",disclosure:"Affiliate Disclosure | Havhome",privacy:"Privacy Policy | Havhome",terms:"Terms of Use | Havhome",cookies:"Cookie Policy | Havhome",contact:"Contact Havhome — Questions & Corrections",author:"Jahan Ali — Havhome Founder, Author & Editorial Method",notfound:"Page Not Found — Havhome"};
+var TITLES={home:"Havhome | Honest Home Product Reviews & Buying Guides",categories:"Home Categories: Kitchen, Organization, Decor & More | Havhome",guides:"Home Buying Guides & Best-Of Roundups (2026) | Havhome",products:"Home Product Reviews: Honest Picks Compared | Havhome",pinterest:"Pinterest Pins — Havhome",how:"How Havhome Chooses & Reviews Products | Editorial Policy",about:"About Havhome: Honest Home Reviews, Verdict First",saved:"Saved Guides — Havhome",newsletter:"Havhome Letter: Occasional Cozy Home Finds",disclosure:"Affiliate Disclosure | Havhome",privacy:"Privacy Policy | Havhome",terms:"Terms of Use | Havhome",cookies:"Cookie Policy | Havhome",contact:"Contact Havhome — Questions & Corrections",author:"Jahan Ali — Havhome Founder, Author & Editorial Method",notfound:"Page Not Found — Havhome"};
 var ALIASES={"privacy-policy":"privacy","terms-of-use":"terms","terms-and-conditions":"terms","cookie-policy":"cookies","affiliate-disclosure":"disclosure","about-us":"about","contact-us":"contact","how-we-test":"how","editorial-policy":"how","editorial":"how"};
 function showPage(id,title,navKey,catId){
   document.querySelectorAll(".page").forEach(function(p){p.classList.toggle("active",p.id==="page-"+id)});
@@ -556,7 +587,7 @@ function canonicalPath(path){
   return BASE+(p?p+"/":"");
 }
 var SITE="https://www.havhome.com/";
-var DESCS={home:"Havhome: honest home product reviews and buying guides — kitchen, organization, decor, cleaning, garden, desk, senior comfort and pet home. Verdict first.",categories:"Eight home categories to browse: kitchen, organization, cozy decor and lighting, cleaning, garden and patio, desk and office, senior comfort and pet home.",guides:"100 home buying guides for 2026: kitchen, organization, decor, cleaning, garden, desk, senior comfort and pet home — short pick lists, pros and cons.",products:"288 home product reviews compared honestly: kitchen, organization, lighting, cleaning, garden, desk, senior comfort and pet picks — pros, cons, verdicts.",pinterest:"Havhome Pinterest pins: cozy home ideas, organization, kitchen finds and pet home picks.",how:"How Havhome chooses and reviews home products: our research methodology, honest pros and cons, who each pick suits, and why rankings are never paid for.",about:"About Havhome: honest, verdict-first home product reviews — cozy finds for kitchen, organization, decor, cleaning, garden, desk, seniors and pets.",saved:"Your saved Havhome guides.",newsletter:"Join the Havhome letter for occasional cozy, useful home finds — a pick, a skip and a five-minute reset. No spam.",disclosure:"Havhome affiliate disclosure: how Amazon affiliate commissions work and why they never change our rankings.",privacy:"Havhome privacy policy: what data havhome.com collects, how cookies and analytics are used, how information is shared, and your rights and choices.",terms:"Havhome terms of use: how havhome.com works, retailer links and purchases on Amazon, accuracy of reviews, and acceptable use of the site.",cookies:"Havhome cookie policy: the cookies havhome.com uses, retailer cookies, and how to control or delete cookies in your browser.",contact:"Contact Havhome at hello@havhome.com with questions, corrections or product suggestions — we read every message and fix mistakes openly.",author:"Meet Jahan Ali, founder and editor of Havhome: how we research home products, decide rankings, handle corrections and state downsides honestly.",notfound:"This Havhome page could not be found. Browse our guides and product picks instead."};
+var DESCS={home:"Havhome: honest home product reviews and buying guides — kitchen, organization, decor, cleaning, garden, desk, senior comfort and pet home. Verdict first.",categories:"Eight home categories to browse: kitchen, organization, cozy decor and lighting, cleaning, garden and patio, desk and office, senior comfort and pet home.",guides:"Home buying guides: kitchen, organization, decor, cleaning, garden, desk, senior comfort and pet home — short pick lists, pros and cons.",products:"Home product reviews compared honestly: kitchen, organization, lighting, cleaning, garden, desk, senior comfort and pet picks — pros, cons, verdicts.",pinterest:"Havhome Pinterest pins: cozy home ideas, organization, kitchen finds and pet home picks.",how:"How Havhome chooses and reviews home products: our research methodology, honest pros and cons, who each pick suits, and why rankings are never paid for.",about:"About Havhome: honest, verdict-first home product reviews — cozy finds for kitchen, organization, decor, cleaning, garden, desk, seniors and pets.",saved:"Your saved Havhome guides.",newsletter:"Join the Havhome letter for occasional cozy, useful home finds — a pick, a skip and a five-minute reset. No spam.",disclosure:"Havhome affiliate disclosure: how Amazon affiliate commissions work and why they never change our rankings.",privacy:"Havhome privacy policy: what data havhome.com collects, how cookies and analytics are used, how information is shared, and your rights and choices.",terms:"Havhome terms of use: how havhome.com works, retailer links and purchases on Amazon, accuracy of reviews, and acceptable use of the site.",cookies:"Havhome cookie policy: the cookies havhome.com uses, retailer cookies, and how to control or delete cookies in your browser.",contact:"Contact Havhome at hello@havhome.com with questions, corrections or product suggestions — we read every message and fix mistakes openly.",author:"Meet Jahan Ali, founder and editor of Havhome: how we research home products, decide rankings, handle corrections and state downsides honestly.",notfound:"This Havhome page could not be found. Browse our guides and product picks instead."};
 function truncDesc(d){d=String(d||DESCS.home).replace(/\s+/g," ").trim();if(d.length>155)d=d.slice(0,152).replace(/\s+\S*$/,"")+"…";return d}
 function setTag(sel,attr,val){var el=document.querySelector(sel);if(el&&val)el.setAttribute(attr,val)}
 function crumb(items){return {"@type":"BreadcrumbList","itemListElement":items.map(function(it,i){return {"@type":"ListItem","position":i+1,"name":it[0],"item":SITE+it[1]}})}}
@@ -572,14 +603,13 @@ var CAT_SEO={},GUIDE_SEO={};
 function seoGuideTitle(g){
   var o=GUIDE_SEO[g.id]; if(o&&o.title)return o.title;
   var t=g.title;
-  if(!/\(2026\)/.test(t)&&(t+" (2026) | Havhome").length<=68)return t+" (2026) | Havhome";
   if((t+" | Havhome").length<=68)return t+" | Havhome";
   return t;
 }
 function seoGuideDesc(g){
   var o=GUIDE_SEO[g.id]; if(o&&o.desc)return o.desc;
   var d=g.text.replace(/\s+$/,"");
-  var suffixes=[" See the short pick list, honest pros and cons, a comparison table and FAQ — updated for 2026."," Short pick list, pros and cons, comparison table and FAQ inside."," Short pick list with honest pros and cons inside."," Short pick list and honest cons inside."];
+  var suffixes=[" See the short pick list, honest pros and cons, a comparison table and FAQ."," Short pick list, pros and cons, comparison table and FAQ inside."," Short pick list with honest pros and cons inside."," Short pick list and honest cons inside."];
   for(var i=0;i<suffixes.length;i++){if((d+suffixes[i]).length<=155)return d+suffixes[i]}
   return d;
 }
@@ -602,8 +632,8 @@ function guideFaqList(g){
   var t10=TOP10[g.id]||[g.title,"this topic",[]];
   var ranked=t10[2].map(function(n){return PRODUCTS[n-1]}).filter(function(x){return !!x});
   var topPick=ranked[0]||productsIn(g.cat)[0];
-  var list=g.faq.slice();
-  var _e=(typeof GUIDE_ENRICH!=="undefined")?GUIDE_ENRICH[g.id]:null; if(_e&&_e.faqExtra)_e.faqExtra.forEach(function(f){list.push(f)});
+  var list=(g.faq||[]).map(function(f){return Array.isArray(f)?f:[f.q,f.a]}).filter(function(f){return f[0]&&f[1]});
+  var _e=(typeof GUIDE_ENRICH!=="undefined")?GUIDE_ENRICH[g.id]:null; if(_e&&_e.faqExtra)_e.faqExtra.forEach(function(f){var n=Array.isArray(f)?f:[f.q,f.a];if(n[0]&&n[1])list.push(n)});
   list.push(["Who is this guide for — and who should skip it?","Get this if: "+g.forWho+" Skip if: "+g.skip]);
   if(topPick)list.push(["What is the best overall pick for "+t10[1]+"?","Our top-ranked pick is the "+topPick.name+" ("+topPick.best.toLowerCase()+"). "+topPick.blurb+" Compare it with the other labeled picks if your space or routine differs."]);
   if(topPick)list.push(["What should I confirm before ordering the "+topPick.name+"?","Confirm the current variant, dimensions and contents on Amazon, then weigh its stated downside: "+topPick.con.replace(/\.$/,"")+"."]);
@@ -634,7 +664,7 @@ function guideSchema(g){
   var art={"@type":"Article","headline":g.title,"description":truncDesc(seoGuideDesc(g)),"image":SITE+g.img,"url":url,"inLanguage":"en-US","author":{"@type":"Person","name":"Jahan Ali","url":SITE+"author/","image":SITE+"assets/author-jahan-ali.webp","jobTitle":"Founder and Editor","worksFor":{"@id":SITE+"#organization"},"sameAs":["https://www.linkedin.com/in/mjjahan/","https://www.facebook.com/mjjahan2/","https://www.instagram.com/mjjahanali/"]},"publisher":{"@id":SITE+"#organization"},"mainEntityOfPage":url,"articleSection":cat?cat.name:"Guides"};
   var m=/^([A-Za-z]+) (\d{4})$/.exec(g.updated||"");
   var months={January:"01",February:"02",March:"03",April:"04",May:"05",June:"06",July:"07",August:"08",September:"09",October:"10",November:"11",December:"12"};
-  art.datePublished="2026-12-25";art.dateModified="2026-12-26";
+  art.dateModified="2026-12-28";
   var graph=[art,crumb([["Home",""],["All Guides","guides/"]].concat(cat?[[cat.name,catUrl(cat)]]:[]).concat([[g.title,"guide/"+g.id+"/"]]))];
   var t10=TOP10[g.id];
   if(t10)graph.push(itemListSchema(t10[0],t10[2].map(function(n){return PRODUCTS[n-1]}).filter(function(p){return !!p}).map(function(p){return [p.name,"product/"+p.slug+"/"]})));
@@ -654,7 +684,9 @@ function productSchema(p){
   var url=SITE+"product/"+p.slug+"/", d=p.d||[];
   var graph=[{"@type":"ItemPage","name":p.name,"url":url,"description":truncDesc(seoProductDesc(p)),"image":SITE+p.img,"inLanguage":"en-US","isPartOf":{"@id":SITE+"#website"}},
     crumb([["Home",""],["All Products","products/"],[catName[p.cat]||"Products",catById[p.cat]?catUrl(catById[p.cat]):"products/"],[p.name,"product/"+p.slug+"/"]])];
-  if(d[5]&&d[6])graph.push(faqSchema([[d[5],d[6]],["Where can I check the current price of the "+p.name+"?","Prices on Amazon change often, so we never print a static price here. Use the “Check price on Amazon” button on this page for the current price and availability."],["Who is the "+p.name+" best for?",p.best+". "+(d[2]||"")+" Skip it if: "+(d[3]||"")]]));
+  var structured=String(d[0]||"").indexOf("|")>-1;
+  if(structured&&d[5]&&d[6])graph.push(faqSchema([[d[5],d[6]],["Where can I check the current price of the "+p.name+"?","Prices on Amazon change often, so we never print a static price here. Use the “Check price on Amazon” button on this page for the current price and availability."],["Who is the "+p.name+" best for?",p.best+". "+(structured?(d[2]||""):p.blurb)+" Skip it if: "+(structured?(d[3]||""):p.con)]]));
+  if(!structured)graph.push(faqSchema([["Who is the "+p.name+" best for?",p.best+". "+p.blurb+" Skip it if: "+p.con],["Where can I check the current price?","Prices on Amazon change often, so we never print a static price here. Use the “Check price on Amazon” button above for the current price and availability."]]));
   return graph;
 }
 function listingSchema(head){
