@@ -7,13 +7,13 @@ function productsIn(catId){return PRODUCTS.filter(function(p){return p.cat===cat
 function productCard(p,rank){
   var el=document.createElement("article"); el.className="prod";
   var d=p.d||[];
-  el.innerHTML='<a class="prod-tile" href="product/'+p.slug+'/" aria-label="Read the full review of '+p.name+'">'
+  el.innerHTML='<a class="prod-tile" href="/product/'+p.slug+'/" aria-label="Read the full review of '+p.name+'">'
     +'<span class="bestfor">'+p.best+'</span><span class="prod-rank">#'+rank+'</span>'
-    +'<img src="'+p.img+'" alt="'+p.name+' — '+p.best.toLowerCase()+'" loading="lazy" decoding="async">'
+    +'<img src="/'+p.img+'\" alt="'+p.name+' — '+p.best.toLowerCase()+'" loading="lazy" decoding="async">'
     +'<span class="prod-cat">'+catName[p.cat]+'</span></a>'
-    +'<div class="prod-body"><h3><a href="product/'+p.slug+'/">'+p.name+'</a></h3><p class="blurb">'+p.blurb+'</p>'
+    +'<div class="prod-body"><h3><a href="/product/'+p.slug+'/">'+p.name+'</a></h3><p class="blurb">'+p.blurb+'</p>'
     +'<ul class="pros">'+p.pros.map(function(x){return "<li>"+x+"</li>"}).join("")+'<li class="con">'+p.con+'</li></ul>'
-    +'<div class="prod-foot"><a class="btn ghost" href="product/'+p.slug+'/" aria-label="Read the full review of '+p.name+'">Read the full review →</a>'
+    +'<div class="prod-foot"><a class="btn ghost" href="/product/'+p.slug+'/" aria-label="Read the full review of '+p.name+'">Read the full review →</a>'
     +'<a class="btn" href="'+p.url+'" target="_blank" data-amazon rel="sponsored nofollow noopener" aria-label="Check price on Amazon for '+p.name+'">Check price on Amazon ↗</a>'
     +'</div></div>';
   return el;
@@ -47,12 +47,12 @@ try{saved=JSON.parse(localStorage.getItem("havhome-saved")||"{}")||{}}catch(e){s
 function guidesIn(catId){return GUIDES.filter(function(g){return g.cat===catId})}
 function guideCard(g){
   var el=document.createElement("article"); el.className="card";
-  el.innerHTML='<div class="thumb"><a href="guide/'+g.id+'/"><img src="'+g.img+'" alt="'+g.alt+'" loading="lazy" decoding="async"></a>'
+  el.innerHTML='<div class="thumb"><a href="/guide/'+g.id+'/"><img src="/'+g.img+'\" alt="'+g.alt+'" loading="lazy" decoding="async"></a>'
     +'<span class="tag">'+catName[g.cat]+'</span>'
     +'<button class="save'+(saved[g.id]?" on":"")+'" type="button" data-save="'+g.id+'" aria-pressed="'+(!!saved[g.id])+'" aria-label="Save guide: '+g.title+'">'+(saved[g.id]?"♥":"♡")+'</button></div>'
-    +'<div class="card-body"><h3><a href="guide/'+g.id+'/">'+g.title+'</a></h3><p>'+g.text+'</p>'
-    +'<span class="byline"><img class="author-thumb" src="assets/author-jahan-ali-160.webp" alt="Jahan Ali" width="28" height="28" loading="lazy" decoding="async"><a href="author/"><b>Jahan Ali</a></b> <span class="byline-meta">· '+g.updated+' · '+g.mins+' min read</span></span>'
-    +'<div class="row"><a class="btn" href="guide/'+g.id+'/" aria-label="Read the verdict: '+g.title+'">Read the verdict</a></div></div>';
+    +'<div class="card-body"><h3><a href="/guide/'+g.id+'/">'+g.title+'</a></h3><p>'+g.text+'</p>'
+    +'<span class="byline"><img class="author-thumb" src="/assets/author-jahan-ali-160.webp" alt="Jahan Ali" width="28" height="28" loading="lazy" decoding="async"><a href="/author/"><b>Jahan Ali</a></b> <span class="byline-meta">· '+g.updated+' · '+g.mins+' min read</span></span>'
+    +'<div class="row"><a class="btn" href="/guide/'+g.id+'/" aria-label="Read the verdict: '+g.title+'">Read the verdict</a></div></div>';
   el.querySelector(".save").onclick=function(){
     saved[g.id]=!saved[g.id];
     updateSavedUI(g.id);
@@ -79,14 +79,14 @@ function fillPicks(el){
 }
 function catTile(c,wide){
   var a=document.createElement("a");
-  a.className="cat"+(wide?" wide":""); a.href=catUrl(c);
-  a.innerHTML='<img src="'+c.img+'" alt="'+c.alt+'" loading="lazy" decoding="async"><span class="cat-txt"><h3>'+c.name+'</h3><p>'+c.desc+' · '+guidesIn(c.id).length+' guide'+(guidesIn(c.id).length===1?"":"s")+' · '+productsIn(c.id).length+' product picks →</p></span>';
+  a.className="cat"+(wide?" wide":""); a.href="/"+catUrl(c);
+  a.innerHTML='<img src="/'+c.img+'\" alt="'+c.alt+'" loading="lazy" decoding="async"><span class="cat-txt"><h3>'+c.name+'</h3><p>'+c.desc+' · '+guidesIn(c.id).length+' guide'+(guidesIn(c.id).length===1?"":"s")+' · '+productsIn(c.id).length+' product picks →</p></span>';
   return a;
 }
 function fillCats(el){if(!el)return;el.innerHTML="";CATS.forEach(function(c,i){el.appendChild(catTile(c,false))})}
 function pinTile(p){
-  var a=document.createElement("a"); a.className="pin"; a.href="guide/"+p.guide+"/";
-  a.innerHTML='<img src="'+p.img+'" alt="'+p.alt+'" loading="lazy" decoding="async"><span class="pin-txt"><span>'+p.top+'</span><b>'+p.big+'</b></span><span class="pin-foot">havhome.com <i>Save</i></span>';
+  var a=document.createElement("a"); a.className="pin"; a.href="/guide/"+p.guide+"/";
+  a.innerHTML='<img src="/'+p.img+'\" alt="'+p.alt+'" loading="lazy" decoding="async"><span class="pin-txt"><span>'+p.top+'</span><b>'+p.big+'</b></span><span class="pin-foot">havhome.com <i>Save</i></span>';
   return a;
 }
 function fillPins(el,list){if(!el)return;el.innerHTML="";list.forEach(function(p){el.appendChild(pinTile(p))})}
@@ -139,20 +139,20 @@ function renderProduct(p){
   var related=productsIn(p.cat).filter(function(x){return x!==p});
   var others=CATS.filter(function(x){return x.id!==p.cat});
   document.getElementById("productContent").innerHTML=
-    '<nav class="crumb"><a href="./">Home</a><span>›</span><a href="categories/">Categories</a><span>›</span><a href="'+catUrl(catById[p.cat])+'">'+catName[p.cat]+'</a><span>›</span><span>Product review</span></nav>'
+    '<nav class="crumb"><a href="/">Home</a><span>›</span><a href="/categories/">Categories</a><span>›</span><a href="/'+catUrl(catById[p.cat])+'">'+catName[p.cat]+'</a><span>›</span><span>Product review</span></nav>'
     +'<div class="product-hero">'
     +'<div class="product-media"><span class="bestfor">'+p.best+'</span><span class="prod-rank">#'+rank+' in '+catName[p.cat]+'</span>'
-    +'<img src="'+p.img+'" alt="'+p.name+' — '+p.best.toLowerCase()+'"></div>'
+    +'<img src="/'+p.img+'\" alt="'+p.name+' — '+p.best.toLowerCase()+'"></div>'
     +'<div class="product-info">'
     +'<span class="kicker">'+catName[p.cat]+' · Product review</span>'
     +'<h1>'+p.name+'</h1>'
     +'<p class="lede">'+p.blurb+'</p>'
-    +'<div class="product-meta"><span>'+p.best+'</span><a href="'+catUrl(catById[p.cat])+'">More '+catName[p.cat]+' picks →</a><span>Updated December 2026</span></div>'
-    +'<p class="byline"><img class="author-thumb" src="assets/author-jahan-ali-160.webp" alt="Jahan Ali" width="28" height="28" loading="lazy" decoding="async"><a href="author/"><b>Jahan Ali</b></a> <span class="byline-meta">· Pros and cons, always</span></p>'
-    +'<p class="affiliate-disclosure"><b>Affiliate disclosure:</b> As an Amazon Associate I earn from qualifying purchases. Amazon links on this page may earn Havhome a commission at no extra cost to you. <a href="disclosure/">Learn more</a>.</p>'
+    +'<div class="product-meta"><span>'+p.best+'</span><a href="/'+catUrl(catById[p.cat])+'">More '+catName[p.cat]+' picks →</a><span>Updated December 2026</span></div>'
+    +'<p class="byline"><img class="author-thumb" src="/assets/author-jahan-ali-160.webp" alt="Jahan Ali" width="28" height="28" loading="lazy" decoding="async"><a href="/author/"><b>Jahan Ali</b></a> <span class="byline-meta">· Pros and cons, always</span></p>'
+    +'<p class="affiliate-disclosure"><b>Affiliate disclosure:</b> As an Amazon Associate I earn from qualifying purchases. Amazon links on this page may earn Havhome a commission at no extra cost to you. <a href="/disclosure/">Learn more</a>.</p>'
     +'<div class="verdict-box"><b>Our verdict</b><p>'+p.best+' — '+p.pros[0].charAt(0).toLowerCase()+p.pros[0].slice(1)+'.</p></div>'
     +'<div class="product-cta"><a class="btn" href="'+p.url+'" target="_blank" data-amazon rel="sponsored nofollow noopener" aria-label="Check price on Amazon for '+p.name+'">Check price on Amazon ↗</a>'
-    +'<a class="btn ghost" href="products/">All products</a></div>'
+    +'<a class="btn ghost" href="/products/">All products</a></div>'
     +'</div></div>'
     +'<section><div class="sec-head"><div><span class="kicker">Honest take</span><h2>'+p.name+': what we love — and what we don\'t</h2></div></div>'
     +'<div class="pc"><div class="good"><h4>✓ What we love</h4><ul>'+p.pros.map(function(x){return "<li>"+x+"</li>"}).join("")+'</ul></div>'
@@ -172,13 +172,13 @@ function renderProduct(p){
     +'<details><summary>Where can I check the current price?</summary><p>Prices on Amazon change often, so we never print a static price here. Use the “Check price on Amazon” button above for the current price and availability.</p></details>'
     +'</div>'
     +'<div class="final-verdict"><p><b>Final verdict</b>'+p.best+'. '+p.blurb+'</p><a class="btn" href="'+p.url+'" target="_blank" data-amazon rel="sponsored nofollow noopener" aria-label="Check price on Amazon for '+p.name+'">Check price on Amazon ↗</a></div></section>'
-    +'<div class="prevnext"><a href="product/'+prev.slug+'/"><span>← Previous product</span><b>'+prev.name+'</b></a>'
-    +'<a class="next" href="product/'+next.slug+'/"><span>Next product →</span><b>'+next.name+'</b></a></div>'
-    +'<section><div class="sec-head"><div><span class="kicker">Same corner of the home</span><h2>More '+catName[p.cat]+' picks</h2><p>Each one has its own review page, just like this.</p></div><a class="btn ghost" href="'+catUrl(catById[p.cat])+'">Open the category →</a></div>'
+    +'<div class="prevnext"><a href="/product/'+prev.slug+'/"><span>← Previous product</span><b>'+prev.name+'</b></a>'
+    +'<a class="next" href="/product/'+next.slug+'/"><span>Next product →</span><b>'+next.name+'</b></a></div>'
+    +'<section><div class="sec-head"><div><span class="kicker">Same corner of the home</span><h2>More '+catName[p.cat]+' picks</h2><p>Each one has its own review page, just like this.</p></div><a class="btn ghost" href="/'+catUrl(catById[p.cat])+'">Open the category →</a></div>'
     +'<div class="prod-grid" id="relatedProducts"></div></section>'
-    +(function(){var gi=(typeof TOP10!=="undefined")?GUIDES.filter(function(g){var t=TOP10[g.id];return t&&t[2].indexOf(idx+1)!==-1}):[];return gi.length?'<section><div class="sec-head"><div><span class="kicker">In our guides</span><h2>Featured in these Havhome guides</h2><p>See how the '+p.name+' ranks against the alternatives.</p></div></div><div class="other-cats">'+gi.map(function(g){return '<a href="guide/'+g.id+'/">'+g.title+'</a>'}).join("")+'</div></section>':""})()
-    +'<section><div class="sec-head"><div><span class="kicker">Keep browsing</span><h2>Other home categories</h2></div><a class="btn ghost" href="products/">All product reviews →</a></div>'
-    +'<div class="other-cats">'+others.map(function(o){return '<a href="'+catUrl(o)+'">'+o.name+'</a>'}).join("")+'</div></section>';
+    +(function(){var gi=(typeof TOP10!=="undefined")?GUIDES.filter(function(g){var t=TOP10[g.id];return t&&t[2].indexOf(idx+1)!==-1}):[];return gi.length?'<section><div class="sec-head"><div><span class="kicker">In our guides</span><h2>Featured in these Havhome guides</h2><p>See how the '+p.name+' ranks against the alternatives.</p></div></div><div class="other-cats">'+gi.map(function(g){return '<a href="/guide/'+g.id+'/">'+g.title+'</a>'}).join("")+'</div></section>':""})()
+    +'<section><div class="sec-head"><div><span class="kicker">Keep browsing</span><h2>Other home categories</h2></div><a class="btn ghost" href="/products/">All product reviews →</a></div>'
+    +'<div class="other-cats">'+others.map(function(o){return '<a href="/'+catUrl(o)+'">'+o.name+'</a>'}).join("")+'</div></section>';
   fillProducts(document.getElementById("relatedProducts"),related.slice(0,8));
 }
 
@@ -206,21 +206,21 @@ function renderCategory(c){
   var list=guidesIn(c.id);
   var others=CATS.filter(function(x){return x.id!==c.id});
   document.getElementById("categoryContent").innerHTML=
-    '<nav class="crumb"><a href="./">Home</a><span>›</span><a href="categories/">Categories</a><span>›</span><span>'+c.name+'</span></nav>'
+    '<nav class="crumb"><a href="/">Home</a><span>›</span><a href="/categories/">Categories</a><span>›</span><span>'+c.name+'</span></nav>'
     +'<div class="cat-hero"><div class="cat-hero-txt">'
     +'<span class="kicker">Category · '+c.desc+'</span><h1>'+c.name+'</h1><p>'+c.long+'</p>'
     +'<p class="cat-tip">★ '+c.tip+'</p>'
     +'<div class="meta"><span>'+list.length+' guide'+(list.length===1?"":"s")+'</span><span>'+productsIn(c.id).length+' product picks</span><span>Only relevant picks — no filler</span><span>Pros &amp; cons always</span></div>'
-    +'<div class="cat-links">'+(list.length?'<a href="guide/'+list[0].id+'/">Start here: '+list[0].title+' →</a>':"")+'<a href="products/">Browse all product reviews</a><a href="categories/">All home categories</a></div>'
-    +'</div><img src="'+c.img+'" alt="'+c.alt+'"></div>'
+    +'<div class="cat-links">'+(list.length?'<a href="/guide/'+list[0].id+'/">Start here: '+list[0].title+' →</a>':"")+'<a href="/products/">Browse all product reviews</a><a href="/categories/">All home categories</a></div>'
+    +'</div><img src="/'+c.img+'\" alt="'+c.alt+'"></div>'
     +'<div class="big-cta" style="margin-top:22px"><div><span class="kicker">Start here</span><h2>'+c.tip+'</h2><p>New to '+c.name.toLowerCase()+'? Begin with the guide below, then browse the rest.</p></div>'
-    +(list.length?'<a class="btn" href="guide/'+list[0].id+'/">Open the first guide →</a>':"")+'</div>'
-    +'<section><div class="sec-head"><div><span class="kicker">Blog posts · '+c.name+'</span><h2>'+c.name+' guides &amp; buying advice</h2><p>Blog posts only — each opens on its own page with a short, relevant pick list, buying guide, comparison table and FAQ.</p></div><a class="btn ghost" href="guides/">All guides →</a></div>'
+    +(list.length?'<a class="btn" href="/guide/'+list[0].id+'/">Open the first guide →</a>':"")+'</div>'
+    +'<section><div class="sec-head"><div><span class="kicker">Blog posts · '+c.name+'</span><h2>'+c.name+' guides &amp; buying advice</h2><p>Blog posts only — each opens on its own page with a short, relevant pick list, buying guide, comparison table and FAQ.</p></div><a class="btn ghost" href="/guides/">All guides →</a></div>'
     +'<div class="guide-grid" id="catGuides"></div></section>'
     +productSection(c.id,"Top "+c.name+" picks on Amazon","Products only in this section — "+productsIn(c.id).length+" popular, well-reviewed picks for this corner of the home, each with its own review page and a live-price link to Amazon.")
     +((typeof CAT_SEO!=="undefined"&&CAT_SEO[c.id]&&CAT_SEO[c.id].faq)?'<section><div class="sec-head"><div><span class="kicker">Common questions</span><h2>'+c.name+' FAQ</h2></div></div><div class="faq">'+CAT_SEO[c.id].faq.map(function(f){return '<details><summary>'+f[0]+'</summary><p>'+f[1]+'</p></details>'}).join("")+'</div></section>':"")
-    +'<section><div class="sec-head"><div><span class="kicker">Keep browsing</span><h2>Other home categories</h2></div><a class="btn ghost" href="categories/">All categories →</a></div>'
-    +'<div class="other-cats">'+others.map(function(o){return '<a href="'+catUrl(o)+'">'+o.name+'</a>'}).join("")+'</div></section>';
+    +'<section><div class="sec-head"><div><span class="kicker">Keep browsing</span><h2>Other home categories</h2></div><a class="btn ghost" href="/categories/">All categories →</a></div>'
+    +'<div class="other-cats">'+others.map(function(o){return '<a href="/'+catUrl(o)+'">'+o.name+'</a>'}).join("")+'</div></section>';
   fillGuides(document.getElementById("catGuides"),list);
   mountProductGrids(document.getElementById("categoryContent"));
 }
@@ -284,7 +284,7 @@ function enrichGuideHtml(g){var e=GUIDE_ENRICH[g.id];if(!e)return "";var h="";
  if(e.mistakes&&e.mistakes.length)h+='<h3>Mistakes that waste money here</h3><ul class="inside-list">'+e.mistakes.map(function(x){return "<li>"+x+"</li>"}).join("")+'</ul>';
  if(e.steps&&e.steps.length)h+='<h3>Set it up in the right order</h3><ol class="inside-list">'+e.steps.map(function(x){return "<li>"+x+"</li>"}).join("")+'</ol>';
  if(e.source&&e.source[1])h+='<aside class="spec-box" style="margin:22px 0"><p><b>Research source:</b> <a href="'+e.source[1]+'" target="_blank" rel="noopener">'+e.source[0]+'</a> — '+e.source[2]+'.</p></aside>';
- if(e.cluster&&e.cluster.length){var links=e.cluster.map(function(id){var x=GUIDES.filter(function(y){return y.id===id})[0];return x?'<a href="guide/'+x.id+'/">'+x.title+'</a>':""}).filter(Boolean);if(links.length)h+='<h3>Keep going in this topic</h3><div class="other-cats">'+links.join("")+'</div>';}
+ if(e.cluster&&e.cluster.length){var links=e.cluster.map(function(id){var x=GUIDES.filter(function(y){return y.id===id})[0];return x?'<a href="/guide/'+x.id+'/">'+x.title+'</a>':""}).filter(Boolean);if(links.length)h+='<h3>Keep going in this topic</h3><div class="other-cats">'+links.join("")+'</div>';}
  return h;}
 function enrichProductHtml(p){var e=PRODUCT_ENRICH[String(PRODUCTS.indexOf(p)+1)];if(!e)return "";var h='<section><div class="sec-head"><div><span class="kicker">Before you order</span><h2>Check this first — and the honest trade-off</h2></div></div>';
  if(e.checkBeforeBuy)h+='<div class="spec-box"><p><b>Check before you buy:</b> '+e.checkBeforeBuy+'</p></div>';
@@ -311,18 +311,18 @@ function renderGuide(g){
   var rankHtml=ranked.map(function(p,i){
     var label=(i===0?"★ Best overall · ":"")+p.best;
     return '<article class="rank-item"><div class="rank-media"><span class="rank-num">#'+(i+1)+'</span>'
-      +'<img src="'+p.img+'" alt="'+p.name+' — '+p.best.toLowerCase()+'" loading="lazy" decoding="async"></div>'
+      +'<img src="/'+p.img+'\" alt="'+p.name+' — '+p.best.toLowerCase()+'" loading="lazy" decoding="async"></div>'
       +'<div><span class="rank-best">'+label+'</span>'
-      +'<h3>'+(i+1)+'. <a href="product/'+p.slug+'/">'+p.name+'</a></h3>'
+      +'<h3>'+(i+1)+'. <a href="/product/'+p.slug+'/">'+p.name+'</a></h3>'
       +'<p>'+whyText(p,i)+'</p>'
       +'<div class="rank-pc"><div><b style="color:var(--good)">✓ Pros</b><ul>'+p.pros.map(function(x){return "<li>"+x+"</li>"}).join("")+'</ul></div>'
       +'<div><b style="color:var(--bad)">✕ Honest con</b><ul><li>'+p.con+'</li></ul></div></div>'
       +'<div class="rank-cta"><a class="btn" href="'+p.url+'" target="_blank" data-amazon rel="sponsored nofollow noopener" aria-label="Check price on Amazon for '+p.name+'">Check price on Amazon ↗</a>'
-      +'<a class="btn ghost" href="product/'+p.slug+'/">Read our full '+p.name+' review →</a></div>'
+      +'<a class="btn ghost" href="/product/'+p.slug+'/">Read our full '+p.name+' review →</a></div>'
       +'</div></article>';
   }).join("");
   var top5=ranked.slice(0,Math.min(5,ranked.length)).map(function(p,i){
-    return '<tr><td data-label="Rank">#'+(i+1)+'</td><td data-label="Product"><a href="product/'+p.slug+'/">'+p.name+'</a></td><td data-label="Best for">'+p.best+'</td><td data-label="Key strength">'+p.pros[0]+'</td><td data-label="Price"><a href="'+p.url+'" target="_blank" data-amazon rel="sponsored nofollow noopener" aria-label="Check price on Amazon for '+p.name+'">Check price on Amazon</a></td></tr>';
+    return '<tr><td data-label="Rank">#'+(i+1)+'</td><td data-label="Product"><a href="/product/'+p.slug+'/">'+p.name+'</a></td><td data-label="Best for">'+p.best+'</td><td data-label="Key strength">'+p.pros[0]+'</td><td data-label="Price"><a href="'+p.url+'" target="_blank" data-amazon rel="sponsored nofollow noopener" aria-label="Check price on Amazon for '+p.name+'">Check price on Amazon</a></td></tr>';
   }).join("");
   var vsRows=isVs?g.compare.map(function(r){
     return '<tr><td data-label="Option">'+r[0]+'</td><td data-label="Best for">'+r[1]+'</td><td data-label="Footprint">'+r[2]+'</td><td data-label="Price">'+r[3]+'</td><td data-label="Our take">'+r[4]+'</td></tr>';
@@ -330,25 +330,25 @@ function renderGuide(g){
   var faqList=guideFaqList(g);
   var faqs=faqList.map(function(f){return '<details><summary>'+f[0]+'</summary><p>'+f[1]+'</p></details>'}).join("");
   document.getElementById("guideContent").innerHTML=
-    '<nav class="crumb"><a href="./">Home</a><span>›</span><a href="categories/">Categories</a><span>›</span><a href="'+catUrl(catById[g.cat])+'">'+catName[g.cat]+'</a><span>›</span><span>Guide</span></nav>'
+    '<nav class="crumb"><a href="/">Home</a><span>›</span><a href="/categories/">Categories</a><span>›</span><a href="/'+catUrl(catById[g.cat])+'">'+catName[g.cat]+'</a><span>›</span><span>Guide</span></nav>'
     +'<section style="padding-top:20px"><div class="featured">'
-    +'<div class="featured-top"><img src="'+g.img+'" alt="'+g.alt+'"><div class="featured-txt">'
+    +'<div class="featured-top"><img src="/'+g.img+'\" alt="'+g.alt+'"><div class="featured-txt">'
     +'<span class="kicker">★ '+catName[g.cat]+' · Buying guide · '+ranked.length+' relevant pick'+(ranked.length===1?'':'s')+'</span><h1>'+g.title+'</h1>'
-    +'<p class="byline"><img class="author-thumb" src="assets/author-jahan-ali-160.webp" alt="Jahan Ali" width="28" height="28" loading="lazy" decoding="async"><a href="author/"><b>Jahan Ali</b></a> <span class="byline-meta">· '+g.updated+' · '+g.mins+' min read</span></p>'
-    +'<p class="affiliate-disclosure"><b>Affiliate disclosure:</b> As an Amazon Associate I earn from qualifying purchases. Amazon links on this page may earn Havhome a commission at no extra cost to you. <a href="disclosure/">Learn more</a>.</p>'
-    +'<div class="verdict"><b>Quick verdict</b><span>'+g.verdict+' <b>Best overall:</b> <a href="product/'+topPick.slug+'/" style="color:inherit;text-decoration:underline">'+topPick.name+'</a> ('+topPick.best.toLowerCase()+').</span></div>'
+    +'<p class="byline"><img class="author-thumb" src="/assets/author-jahan-ali-160.webp" alt="Jahan Ali" width="28" height="28" loading="lazy" decoding="async"><a href="/author/"><b>Jahan Ali</b></a> <span class="byline-meta">· '+g.updated+' · '+g.mins+' min read</span></p>'
+    +'<p class="affiliate-disclosure"><b>Affiliate disclosure:</b> As an Amazon Associate I earn from qualifying purchases. Amazon links on this page may earn Havhome a commission at no extra cost to you. <a href="/disclosure/">Learn more</a>.</p>'
+    +'<div class="verdict"><b>Quick verdict</b><span>'+g.verdict+' <b>Best overall:</b> <a href="/product/'+topPick.slug+'/" style="color:inherit;text-decoration:underline">'+topPick.name+'</a> ('+topPick.best.toLowerCase()+').</span></div>'
     +'<div class="fornot"><div><b>✓ Get this if…</b><span>'+g.forWho+'</span></div><div><b>✕ Skip if…</b><span>'+g.skip+'</span></div></div>'
     +'<div style="display:flex;gap:10px;flex-wrap:wrap"><a class="btn" href="'+topPick.url+'" target="_blank" data-amazon rel="sponsored nofollow noopener" aria-label="Check price on Amazon for '+topPick.name+'">Check price on Amazon ↗</a>'
     +'<button class="btn ghost" type="button" id="guideSave" aria-pressed="'+(!!saved[g.id])+'" style="color:#f0c987;border-color:#f0c987">'+(saved[g.id]?"♥ Saved":"♡ Save guide")+'</button><a class="btn ghost" target="_blank" rel="noopener" style="color:#f0c987;border-color:#f0c987" href="https://www.pinterest.com/pin/create/button/?url='+encodeURIComponent('https://www.havhome.com/guide/'+g.id+'/')+'&media='+encodeURIComponent('https://www.havhome.com/'+g.img)+'&description='+encodeURIComponent(g.title+' — Havhome')+'">Save to Pinterest</a></div>'
     +'</div></div>'
     +'<div class="featured-body">'
     +'<div class="prose"><p style="font-size:1.08rem">'+g.intro+'</p>'
-    +'<p>'+["We kept this list short on purpose: only picks that genuinely fit ","No filler here — every pick below is actually for ","A short list beats a padded one, so these are the picks that fit ","We cut anything off-topic; what remains is for "][hashStr(g.id)%4]+t10[1]+'. The list starts with <b>'+topPick.name+'</b>; lower picks win when your room, body, pet or routine differs. We research specifications and owner-feedback patterns and do not claim hands-on testing we have not done (<a href="how/">how we choose</a>). Prices are not printed here because listings change — check the current price and variant on Amazon.</p>'+sourceBox(g)+'</div>'
-    +'<div class="quick-verdict"><img src="'+topPick.img+'" alt="'+topPick.name+' — '+topPick.best.toLowerCase()+'" loading="lazy" decoding="async">'
-    +'<div><span class="kicker">Best overall pick</span><h3><a href="product/'+topPick.slug+'/">'+topPick.name+'</a></h3>'
+    +'<p>'+["We kept this list short on purpose: only picks that genuinely fit ","No filler here — every pick below is actually for ","A short list beats a padded one, so these are the picks that fit ","We cut anything off-topic; what remains is for "][hashStr(g.id)%4]+t10[1]+'. The list starts with <b>'+topPick.name+'</b>; lower picks win when your room, body, pet or routine differs. We research specifications and owner-feedback patterns and do not claim hands-on testing we have not done (<a href="/how/">how we choose</a>). Prices are not printed here because listings change — check the current price and variant on Amazon.</p>'+sourceBox(g)+'</div>'
+    +'<div class="quick-verdict"><img src="/'+topPick.img+'\" alt="'+topPick.name+' — '+topPick.best.toLowerCase()+'" loading="lazy" decoding="async">'
+    +'<div><span class="kicker">Best overall pick</span><h3><a href="/product/'+topPick.slug+'/">'+topPick.name+'</a></h3>'
     +'<p>'+topPick.blurb+' '+topPick.pros[0]+'.</p>'
     +'<div class="rank-cta"><a class="btn small" href="'+topPick.url+'" target="_blank" data-amazon rel="sponsored nofollow noopener" aria-label="Check price on Amazon for '+topPick.name+'">Check price on Amazon ↗</a>'
-    +'<a class="btn ghost small" href="product/'+topPick.slug+'/">Read the full review →</a></div></div></div>'
+    +'<a class="btn ghost small" href="/product/'+topPick.slug+'/">Read the full review →</a></div></div></div>'
     +'<div class="toc"><b>In this guide</b>'
     +'<button type="button" data-to="g-top10">'+t10[0]+'</button>'
     +'<button type="button" data-to="g-buying">How to choose: buying guide</button>'
@@ -370,12 +370,12 @@ function renderGuide(g){
     +'<table class="compare"><thead><tr><th>Rank</th><th>Product</th><th>Best for</th><th>Key strength</th><th>Price</th></tr></thead><tbody>'+top5+'</tbody></table>'
     +(isVs?'<h3>Head-to-head: how the options compare</h3><table class="compare"><thead><tr><th>Option</th><th>Best for</th><th>Footprint</th><th>Price</th><th>Our take</th></tr></thead><tbody>'+vsRows+'</tbody></table>':"")
     +'<h2 id="g-faq">FAQ: common questions</h2><div class="faq">'+faqs+'</div>'
-    +'<div class="big-cta" style="margin:28px 0 8px"><div><span class="kicker">Shop separately</span><h2>Want more product picks?</h2><p>Browse the full range of '+PRODUCTS.length+' picks in the Products section.</p></div><a class="btn" href="products/">Browse all products →</a></div>'
+    +'<div class="big-cta" style="margin:28px 0 8px"><div><span class="kicker">Shop separately</span><h2>Want more product picks?</h2><p>Browse the full range of '+PRODUCTS.length+' picks in the Products section.</p></div><a class="btn" href="/products/">Browse all products →</a></div>'
     +'<div class="final-verdict" id="g-final"><p><b>Final verdict</b>'+g.verdict+' For '+t10[1]+', buy '+topPick.name+' first unless the labeled trade-off in a lower-ranked pick matches your home better.</p><a class="btn" href="'+topPick.url+'" target="_blank" data-amazon rel="sponsored nofollow noopener" aria-label="Check price on Amazon for '+topPick.name+'">Check price on Amazon ↗</a></div>'
     +'</div></div></section>'
-    +'<div class="prevnext"><a href="guide/'+prev.id+'/"><span>← Previous guide</span><b>'+prev.title+'</b></a>'
-    +'<a class="next" href="guide/'+next.id+'/"><span>Next guide →</span><b>'+next.title+'</b></a></div>'
-    +'<section><div class="sec-head"><div><span class="kicker">Keep reading</span><h2>Related '+catName[g.cat]+' guides</h2></div><a class="btn ghost" href="'+catUrl(catById[g.cat])+'">More in '+catName[g.cat]+' →</a></div>'
+    +'<div class="prevnext"><a href="/guide/'+prev.id+'/"><span>← Previous guide</span><b>'+prev.title+'</b></a>'
+    +'<a class="next" href="/guide/'+next.id+'/"><span>Next guide →</span><b>'+next.title+'</b></a></div>'
+    +'<section><div class="sec-head"><div><span class="kicker">Keep reading</span><h2>Related '+catName[g.cat]+' guides</h2></div><a class="btn ghost" href="/'+catUrl(catById[g.cat])+'">More in '+catName[g.cat]+' →</a></div>'
     +'<div class="guide-grid" id="relatedGuides"></div></section>';
   fillGuides(document.getElementById("relatedGuides"),related);
   document.getElementById("guideSave").onclick=function(){
@@ -398,7 +398,7 @@ function renderSaved(){
   var list=GUIDES.filter(function(g){return saved[g.id]});
   var box=document.getElementById("savedContent"); if(!box)return;
   if(!list.length){
-    box.innerHTML='<div class="empty-box"><b>Nothing saved yet</b><p>Tap ♡ on any guide and it will wait for you here.</p><p style="margin-top:16px"><a class="btn" href="guides/">Browse all guides</a></p></div>';
+    box.innerHTML='<div class="empty-box"><b>Nothing saved yet</b><p>Tap ♡ on any guide and it will wait for you here.</p><p style="margin-top:16px"><a class="btn" href="/guides/">Browse all guides</a></p></div>';
     return;
   }
   box.innerHTML='<section style="padding-top:28px"><div class="guide-grid" id="savedGrid"></div></section>';
@@ -408,11 +408,11 @@ function esc(t){return String(t).replace(/&/g,'&amp;').replace(/</g,'&lt;').repl
 function renderSearchLanding(){
   var box=document.getElementById("searchContent"); if(!box)return;
   box.innerHTML=
-    '<nav class="crumb"><a href="./">Home</a><span>›</span><span>Search</span></nav>'
+    '<nav class="crumb"><a href="/">Home</a><span>›</span><span>Search</span></nav>'
     +'<div class="page-head"><span class="kicker">Search Havhome</span><h1>What are you looking for?</h1>'
     +'<p>Search all guides, product picks and categories — try “kitchen”, “lamp”, “storage” or “gift”.</p></div>'
     +'<form class="searchbar" data-search-form style="margin:22px 0"><input type="search" placeholder="Search guides and products…" aria-label="Search Havhome"><button class="btn" type="submit">Search</button></form>'
-    +'<div class="other-cats" style="margin-bottom:22px">'+CATS.map(function(c){return '<a href="'+catUrl(c)+'">'+c.name+' →</a>'}).join("")+'</div>';
+    +'<div class="other-cats" style="margin-bottom:22px">'+CATS.map(function(c){return '<a href="/'+catUrl(c)+'">'+c.name+' →</a>'}).join("")+'</div>';
   bindSearchForms();
 }
 function renderSearch(q){
@@ -424,14 +424,14 @@ function renderSearch(q){
   var cats=CATS.filter(function(c){return (c.name+" "+c.desc+" "+c.long).toLowerCase().indexOf(query)!==-1});
   var prods=PRODUCTS.filter(function(p){return (p.name+" "+p.best+" "+p.blurb+" "+catName[p.cat]).toLowerCase().indexOf(query)!==-1});
   document.getElementById("searchContent").innerHTML=
-    '<nav class="crumb"><a href="./">Home</a><span>›</span><span>Search</span></nav>'
+    '<nav class="crumb"><a href="/">Home</a><span>›</span><span>Search</span></nav>'
     +'<div class="page-head"><span class="kicker">Search results</span><h1>“'+esc(q)+'”</h1>'
     +'<p>'+list.length+' guide'+(list.length===1?"":"s")+(prods.length?", "+prods.length+" product pick"+(prods.length===1?"":"s"):"")+(cats.length?" and "+cats.length+" categor"+(cats.length===1?"y":"ies"):"")+' matched your search.</p></div>'
     +'<form class="searchbar" data-search-form style="margin:22px 0"><input type="search" value="'+esc(q)+'" aria-label="Search guides"><button class="btn" type="submit">Search</button></form>'
-    +(cats.length?'<div class="other-cats" style="margin-bottom:22px">'+cats.map(function(c){return '<a href="'+catUrl(c)+'">'+c.name+' →</a>'}).join("")+'</div>':"")
+    +(cats.length?'<div class="other-cats" style="margin-bottom:22px">'+cats.map(function(c){return '<a href="/'+catUrl(c)+'">'+c.name+' →</a>'}).join("")+'</div>':"")
     +(prods.length?'<div class="sec-head" style="margin-top:8px"><div><span class="kicker">Amazon picks</span><h2>Matching products</h2></div></div>'+'<div class="prod-grid" id="searchProds" style="margin-bottom:34px"></div>':"")
     +(list.length?'<div class="guide-grid" id="searchGrid"></div>'
-      :(prods.length?"":'<div class="empty-box"><b>No guides match “'+esc(q)+'” yet</b><p>Try “kitchen”, “lamp”, “storage” or “gift” — or browse everything.</p><p style="margin-top:16px"><a class="btn" href="guides/">All guides</a> <a class="btn ghost" href="categories/">Categories</a></p></div>'));
+      :(prods.length?"":'<div class="empty-box"><b>No guides match “'+esc(q)+'” yet</b><p>Try “kitchen”, “lamp”, “storage” or “gift” — or browse everything.</p><p style="margin-top:16px"><a class="btn" href="/guides/">All guides</a> <a class="btn ghost" href="/categories/">Categories</a></p></div>'));
   if(list.length)fillGuides(document.getElementById("searchGrid"),list.slice(0,24));
   if(prods.length)fillProducts(document.getElementById("searchProds"),prods.slice(0,24));
   bindSearchForms();
@@ -444,16 +444,16 @@ var footCats=document.getElementById("footCats");
 if(catNav)catNav.innerHTML="";
 if(footCats)footCats.innerHTML="";
 CATS.forEach(function(c){
-  var a=document.createElement("a"); a.href=catUrl(c); a.textContent=c.name; a.dataset.catlink=c.id;
+  var a=document.createElement("a"); a.href="/"+catUrl(c); a.textContent=c.name; a.dataset.catlink=c.id;
   if(catNav)catNav.appendChild(a);
-  var f=document.createElement("a"); f.href=catUrl(c); f.textContent=c.name;
+  var f=document.createElement("a"); f.href="/"+catUrl(c); f.textContent=c.name;
   if(footCats)footCats.appendChild(f);
 });
 var aboutMapEl=document.getElementById("aboutMap");
 if(aboutMapEl)aboutMapEl.innerHTML=
-  '<div><h3>Categories</h3>'+CATS.map(function(c){return '<a href="'+catUrl(c)+'">'+c.name+'</a>'}).join("")+'</div>'
-  +'<div><h3>Guides</h3><a href="guides/">All guides</a><a href="products/">All products</a><a href="guide/entryway/">Guide of the week</a><a href="saved/">Saved guides</a></div>'
-  +'<div><h3>Legal &amp; trust</h3><a href="about/">About us</a><a href="author/">Author</a><a href="contact/">Contact</a><a href="how/">How we choose / Editorial policy</a><a href="disclosure/">Affiliate disclosure</a><a href="privacy/">Privacy policy</a><a href="terms/">Terms of use</a><a href="cookies/">Cookie policy</a><a href="newsletter/">Newsletter</a></div>';
+  '<div><h3>Categories</h3>'+CATS.map(function(c){return '<a href="/'+catUrl(c)+'">'+c.name+'</a>'}).join("")+'</div>'
+  +'<div><h3>Guides</h3><a href="/guides/">All guides</a><a href="/products/">All products</a><a href="/guide/entryway/">Guide of the week</a><a href="/saved/">Saved guides</a></div>'
+  +'<div><h3>Legal &amp; trust</h3><a href="/about/">About us</a><a href="/author/">Author</a><a href="/contact/">Contact</a><a href="/how/">How we choose / Editorial policy</a><a href="/disclosure/">Affiliate disclosure</a><a href="/privacy/">Privacy policy</a><a href="/terms/">Terms of use</a><a href="/cookies/">Cookie policy</a><a href="/newsletter/">Newsletter</a></div>';
 
 }
 /* search forms */
