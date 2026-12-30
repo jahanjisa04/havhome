@@ -802,7 +802,7 @@ document.addEventListener("click",function(e){
   if(moreBtn&&typeof HAVHOME_DATA_READY!=="undefined"&&!HAVHOME_DATA_READY){loadHavhomeData(function(){renderAll();route(location.pathname)});return;}
   var a=t&&t.closest?t.closest("a[href]"):null;
   if(!a)return;
-  if(a.hasAttribute("data-amazon")){window.dataLayer=window.dataLayer||[];window.dataLayer.push({event:"amazon_click",link_url:a.href,page_path:location.pathname});if(window.gtag)gtag('event','amazon_click',{link_url:a.href,page_path:location.pathname});return;}
+  if(a.hasAttribute("data-amazon"))return; /* tracked by capture handler below */
   if(a.protocol!=="http:"&&a.protocol!=="https:")return; /* mailto: etc. */
   if(a.host!==location.host)return; /* external link */
   if(a.target==="_blank")return;
@@ -831,6 +831,11 @@ function initHavhomeData(){
   if(window.GUIDE_ENRICH)GUIDES.forEach(function(g){var e=GUIDE_ENRICH[g.id];if(e){if(e.intro)g.intro=e.intro;if(e.verdict)g.verdict=e.verdict;}});
   buildGuideFilters();buildCatNav();
 }
+/* GA4 Amazon/outbound click tracking (fix 2026-12-30): capture phase so
+   middle/modifier clicks count too; any Amazon host, not only data-amazon;
+   fires amazon_click + the GA4 key-event names amazon_outbound_click and
+   outbound_click. Consent Mode still governs storage: denied = cookieless. */
+(function(){function track(e){var t=e.target;var a=t&&t.closest?t.closest("a[href]"):null;if(!a)return;var host="";try{host=new URL(a.href).hostname}catch(err){}var isAmazon=a.hasAttribute("data-amazon")||/(^|\.)amazon\.[a-z.]+$/i.test(host)||host==="amzn.to";var isOutbound=host&&host!==location.hostname;if(!isAmazon&&!isOutbound)return;var now=Date.now();if(a.__havTracked&&now-a.__havTracked<1500)return;a.__havTracked=now;var params={link_url:a.href,link_domain:host,page_path:location.pathname,transport_type:"beacon"};window.dataLayer=window.dataLayer||[];if(isAmazon){window.dataLayer.push({event:"amazon_click",link_url:a.href,page_path:location.pathname});if(window.gtag){gtag('event','amazon_click',params);gtag('event','amazon_outbound_click',params);}}if(window.gtag)gtag('event','outbound_click',params);}document.addEventListener("click",track,true);document.addEventListener("auxclick",track,true);})();
 (function(){var bar=document.getElementById('consentBar');if(!bar)return;
 function readCookie(n){var m=document.cookie.match(new RegExp('(?:^|; )'+n+'=([^;]*)'));return m?decodeURIComponent(m[1]):null}
 function writeCookie(n,v,maxAge){var c=n+'='+encodeURIComponent(v)+'; Path=/; SameSite=Lax';if(maxAge)c+='; Max-Age='+maxAge;if(/(^|\.)havhome\.com$/i.test(location.hostname))c+='; Domain=.havhome.com';if(location.protocol==='https:')c+='; Secure';document.cookie=c}
